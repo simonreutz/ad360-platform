@@ -375,7 +375,7 @@ function chips(items, selected, onclick, color) {
   return items.map(function(item) {
     var on = Array.isArray(selected) ? selected.includes(item) : selected===item;
     var style = on ? 'color:'+color+';border-color:'+color+';background:rgba(255,255,255,0.04);' : '';
-    return '<div class="chip'+(on?' on':'')+'" style="'+style+'" onclick="'+onclick+'(''+item.replace(/'/g,"\'")+'')">' + item + '</div>';
+    return '<div class="chip'+(on?' on':'')+'" style="'+style+'" onclick="'+onclick+'(\''+item.replace(/'/g,"\\'")+'\')">' + item + '</div>';
   }).join('');
 }
 
