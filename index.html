@@ -138,7 +138,7 @@ html,body{width:100%;height:100vh;overflow:hidden;font-family:var(--sans);backgr
 .mc-delta{font-size:10px;color:var(--ink4);margin-top:3px;}
 
 /* ── CONTENT ── */
-.bgrid{display:grid;flex:1;overflow:hidden;}
+.bgrid{display:grid;flex:1;overflow:hidden;min-height:0;align-items:stretch;}
 .bcol{overflow-y:auto;border-right:1px solid var(--rule);padding:18px 20px;}
 .bcol:last-child{border-right:none;}
 .bcol::-webkit-scrollbar{width:2px;}
@@ -205,8 +205,8 @@ html,body{width:100%;height:100vh;overflow:hidden;font-family:var(--sans);backgr
 .ab{color:var(--media);}
 
 /* ── MAP ── */
-.map-wrap{position:relative;overflow:hidden;flex:1;}
-#city-map{width:100%;height:100%;}
+.map-wrap{position:relative;overflow:hidden;width:100%;height:100%;min-height:400px;}
+#city-map{width:100%;height:100%;min-height:400px;}
 .map-badge{position:absolute;font-family:var(--mono);font-size:8px;letter-spacing:1px;padding:5px 10px;background:rgba(247,244,239,0.96);border:1px solid;pointer-events:none;text-transform:uppercase;}
 .map-legend{position:absolute;bottom:16px;left:16px;background:rgba(247,244,239,0.96);border:1px solid var(--rule);padding:10px 12px;}
 .ml-row{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-family:var(--mono);font-size:8px;color:var(--ink3);}
@@ -760,7 +760,7 @@ function renderCity(){
     +qb('Time window',chips(['Last 1 hour','Last 24 hours','Last 7 days'],S.city.win,'setCityWin','var(--city)'))
     +(queried.city&&actions.length?'<div class="sbox" style="border-color:var(--amber);background:var(--amber-bg);"><div class="sb-t" style="color:var(--amber)">Recommended actions</div><div class="sb-d" style="color:var(--amber)">'+actions.join('<br>')+'</div></div>':'')
     +(apiOut||lin?apiOut+lin:'')+'</div>'
-    +'<div class="bcol" style="padding:0;">'
+    +'<div class="bcol" style="padding:0;display:flex;flex-direction:column;overflow:hidden;">'
     +(queried.city
       ?'<div class="map-wrap"><div id="city-map"></div>'
         +(hL?'<div class="map-badge" style="top:12px;left:12px;border-color:var(--red);color:var(--red);">2 traffic light faults</div>':'')
