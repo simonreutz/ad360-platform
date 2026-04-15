@@ -3,1007 +3,1094 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AD360 · Data Platform</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<title>AD360 &middot; Data Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src='https://api.mapbox.com/mapbox-gl-js/v3.2.0/mapbox-gl.js'></script>
 <link href='https://api.mapbox.com/mapbox-gl-js/v3.2.0/mapbox-gl.css' rel='stylesheet'/>
 <style>
-:root {
-  --bg: #02050c;
-  --surface: rgba(6,12,24,0.95);
-  --s2: rgba(10,18,36,0.98);
-  --border: rgba(255,255,255,0.07);
-  --border2: rgba(255,255,255,0.12);
-  --dim: rgba(255,255,255,0.18);
-  --mid: rgba(255,255,255,0.45);
-  --text: #f0ede6;
-  --yellow: #e8ff47;
-  --green: #1D9E75;
-  --amber: #BA7517;
-  --purple: #7F77DD;
-  --cyan: #00d4ff;
-  --red: #E24B4A;
-  --ins: #378ADD;
-  --city: #639922;
-  --media: #7F77DD;
-  --oem: #BA7517;
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --paper:#F7F4EF;--paper2:#F0EBE2;--paper3:#E8E2D8;
+  --ink:#1a1a18;--ink2:#4a4840;--ink3:#6B6455;--ink4:#A09880;--ink5:#C0B8AC;
+  --rule:#E0D9CE;--rule2:#D5CEC4;
+  --gold:#C8A96E;--gold-bg:#FDF8EF;--gold-dark:#8B6914;
+  --green:#3B6D11;--green-bg:#EAF3DE;--green-light:#F5FAF0;
+  --amber:#854F0B;--amber-bg:#FAEEDA;
+  --red:#A32D2D;--red-bg:#FCEBEB;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --ins:#185FA5;--ins-bg:#E6F1FB;
+  --city:#3B6D11;--city-bg:#EAF3DE;
+  --media:#534AB7;--media-bg:#EEEDFE;
+  --oem:#854F0B;--oem-bg:#FAEEDA;
+  --plat:#8B6914;--plat-bg:#FDF8EF;
+  --topbar:54px;--sidebar:236px;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(0.22,1,0.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-html,body{width:100%;height:100vh;overflow:hidden;font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--text);}
-body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);pointer-events:none;z-index:9000;}
+html,body{width:100%;height:100vh;overflow:hidden;font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:13px;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--rule2);border-radius:2px;}
+::-webkit-scrollbar-thumb:hover{background:var(--ink5);}
 
-/* ── APP SHELL ── */
-.app{display:grid;grid-template-rows:52px 1fr;height:100vh;}
+/* ── LAYOUT ── */
+.app{display:grid;grid-template-rows:var(--topbar) 1fr;height:100vh;}
+.app-body{display:grid;grid-template-columns:var(--sidebar) 1fr;overflow:hidden;}
 
 /* ── TOPBAR ── */
-.topbar{display:grid;grid-template-columns:220px 1fr auto;border-bottom:1px solid var(--border);background:rgba(3,7,16,0.99);position:relative;z-index:100;}
-.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(232,255,71,0.5) 40%,rgba(232,255,71,0.8) 50%,rgba(232,255,71,0.5) 60%,transparent);pointer-events:none;}
-.tb-brand{padding:0 18px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--border);}
-.tb-brand-name{font-family:"Bebas Neue",sans-serif;font-size:16px;letter-spacing:5px;background:linear-gradient(120deg,rgba(255,255,255,0.9),#e8ff47 50%,rgba(255,255,255,0.9));background-size:250%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 5s ease-in-out infinite;}
-@keyframes shimmer{0%,100%{background-position:0%}50%{background-position:100%}}
-.tb-brand-sub{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-top:1px;}
-.tb-tabs{display:flex;align-items:stretch;padding:0 6px;gap:2px;}
-.tb-tab{display:flex;align-items:center;gap:8px;padding:0 16px;font-size:12px;cursor:pointer;border:none;background:none;color:var(--dim);border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;font-family:"DM Sans",sans-serif;}
-.tb-tab:hover{color:var(--mid);}
-.tb-tab.active{color:var(--text);font-weight:500;}
-.tb-tab .tdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
-.tb-right{display:flex;align-items:center;gap:10px;padding:0 16px;border-left:1px solid var(--border);}
-.tb-pool{display:flex;flex-direction:column;align-items:flex-end;}
-.tb-pool-val{font-family:"Bebas Neue",sans-serif;font-size:15px;letter-spacing:1px;color:var(--yellow);line-height:1;}
-.tb-pool-lbl{font-family:"DM Mono",monospace;font-size:7px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);}
-.tb-sep{width:1px;height:20px;background:var(--border);}
-.tb-gdpr{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:1px;color:rgba(29,158,117,0.6);display:flex;align-items:center;gap:5px;}
-.tb-gdpr-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:gpulse 2s ease-in-out infinite;}
-@keyframes gpulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.topbar{display:grid;grid-template-columns:var(--sidebar) 1fr auto;background:var(--ink);align-items:stretch;position:relative;z-index:200;}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,110,0.4) 20%,rgba(200,169,110,0.8) 50%,rgba(200,169,110,0.4) 80%,transparent);}
+.tb-brand{display:flex;align-items:center;gap:12px;padding:0 20px;border-right:1px solid rgba(255,255,255,0.08);cursor:pointer;}
+.tb-brand-name{font-family:var(--serif);font-size:16px;letter-spacing:0.5px;color:var(--paper);}
+.tb-brand-sub{font-family:var(--mono);font-size:7px;letter-spacing:2px;text-transform:uppercase;color:rgba(247,244,239,0.28);margin-top:1px;}
+.tb-buyers{display:flex;align-items:stretch;padding:0 4px;overflow:hidden;}
+.tb-buyer{display:flex;align-items:center;gap:7px;padding:0 16px;font-size:12px;cursor:pointer;border:none;background:none;color:rgba(247,244,239,0.35);border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;font-family:var(--sans);}
+.tb-buyer:hover{color:rgba(247,244,239,0.7);}
+.tb-buyer.active{color:var(--paper);font-weight:500;}
+.tb-buyer .bdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;transition:box-shadow .3s;}
+.tb-buyer.active .bdot{box-shadow:0 0 6px currentColor;}
+.tb-sep{width:1px;height:55%;background:rgba(255,255,255,0.1);flex-shrink:0;align-self:center;}
+.kb-hint{font-family:var(--mono);font-size:7px;padding:1px 4px;border:1px solid rgba(255,255,255,0.15);border-radius:2px;color:rgba(247,244,239,0.25);margin-left:3px;}
+.tb-right{display:flex;align-items:stretch;border-left:1px solid rgba(255,255,255,0.08);}
+.tb-stat{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 16px;border-right:1px solid rgba(255,255,255,0.08);}
+.tb-stat-val{font-family:var(--serif);font-size:17px;color:var(--paper);line-height:1;}
+.tb-stat-lbl{font-family:var(--mono);font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(247,244,239,0.28);margin-top:1px;}
+.tb-live{display:flex;align-items:center;gap:6px;padding:0 16px;font-family:var(--mono);font-size:8px;color:rgba(134,184,97,0.7);letter-spacing:.5px;}
+.tb-live-dot{width:5px;height:5px;border-radius:50%;background:#86B861;animation:ldot 2s ease-in-out infinite;}
+@keyframes ldot{0%,100%{opacity:1}50%{opacity:.25}}
+.tb-bell{display:flex;align-items:center;padding:0 16px;cursor:pointer;color:rgba(247,244,239,0.3);border-left:1px solid rgba(255,255,255,0.08);position:relative;transition:color .2s;}
+.tb-bell:hover{color:rgba(247,244,239,0.7);}
+.tb-bell-badge{position:absolute;top:12px;right:10px;width:8px;height:8px;border-radius:50%;background:#C8352A;border:1px solid var(--ink);font-family:var(--mono);font-size:6px;display:flex;align-items:center;justify-content:center;color:#fff;}
 
-/* ── BODY ── */
-.body{display:grid;grid-template-columns:220px 1fr;overflow:hidden;}
+/* ── NOTIFICATION PANEL ── */
+.notif-panel{position:absolute;top:var(--topbar);right:0;width:340px;background:var(--paper);border:1px solid var(--rule);border-top:2px solid var(--gold);z-index:400;transform:translateY(-6px);opacity:0;pointer-events:none;transition:transform .2s var(--ease),opacity .2s;max-height:420px;overflow-y:auto;}
+.notif-panel.open{transform:none;opacity:1;pointer-events:all;}
+.notif-hdr{padding:12px 16px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;background:var(--paper2);}
+.notif-hdr-title{font-family:var(--serif);font-size:14px;}
+.notif-clear{font-family:var(--mono);font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--ink4);cursor:pointer;transition:color .15s;}
+.notif-clear:hover{color:var(--ink);}
+.notif-item{padding:12px 16px;border-bottom:1px solid var(--rule);display:flex;gap:10px;cursor:pointer;transition:background .15s;}
+.notif-item:hover{background:var(--paper2);}
+.notif-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.notif-text{font-size:12px;color:var(--ink);line-height:1.4;margin-bottom:2px;}
+.notif-sub{font-size:11px;color:var(--ink3);line-height:1.4;margin-bottom:3px;}
+.notif-time{font-family:var(--mono);font-size:9px;color:var(--ink4);}
 
 /* ── SIDEBAR ── */
-.sidebar{border-right:1px solid var(--border);background:rgba(3,7,16,0.97);display:flex;flex-direction:column;overflow:hidden;}
-.sb-section{padding:12px 12px 8px;border-bottom:1px solid var(--border);}
-.sb-label{font-family:"DM Mono",monospace;font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:8px;padding:0 4px;}
-.sb-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--mid);transition:all .15s;margin-bottom:1px;border:1px solid transparent;}
-.sb-item:hover{background:rgba(255,255,255,0.04);color:var(--text);}
-.sb-item.active{background:rgba(255,255,255,0.06);color:var(--text);font-weight:500;border-color:var(--border);}
-.sb-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
-.sb-badge{margin-left:auto;font-family:"DM Mono",monospace;font-size:8px;padding:2px 6px;border-radius:8px;font-weight:500;}
-.sb-filters{padding:10px 12px;}
-.sb-filter-row{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0;}
-.sb-filter-lbl{font-size:11px;color:var(--dim);}
-.sb-filter-val{font-size:11px;font-weight:500;color:var(--mid);}
-.sb-metrics{padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
-.sbm-row{display:flex;flex-direction:column;gap:3px;}
-.sbm-top{display:flex;justify-content:space-between;align-items:baseline;}
-.sbm-lbl{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:1px;color:var(--dim);}
-.sbm-val{font-size:12px;font-weight:500;}
-.sbm-bar{height:2px;background:rgba(255,255,255,0.07);border-radius:1px;overflow:hidden;}
-.sbm-fill{height:100%;border-radius:1px;transition:width .5s ease;}
-.sb-footer{margin-top:auto;padding:10px 12px;border-top:1px solid var(--border);}
-.sb-footer-txt{font-family:"DM Mono",monospace;font-size:8px;color:rgba(29,158,117,0.5);display:flex;align-items:center;gap:5px;line-height:1.5;}
+.sidebar{background:var(--paper2);border-right:1px solid var(--rule);display:flex;flex-direction:column;overflow:hidden;}
+.sb-sec{padding:14px 14px 10px;border-bottom:1px solid var(--rule);}
+.sb-lbl{font-family:var(--mono);font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:9px;padding:0 4px;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:6px 8px;cursor:pointer;font-size:12px;color:var(--ink3);transition:all .15s;margin-bottom:1px;border-left:2px solid transparent;}
+.sb-item:hover{background:rgba(26,26,24,0.05);color:var(--ink);}
+.sb-item.active{background:var(--ink);color:var(--paper);font-weight:500;border-left-color:var(--gold);}
+.sb-item-dot{width:5px;height:5px;border-radius:50%;background:var(--ink5);flex-shrink:0;transition:background .2s;}
+.sb-item.active .sb-item-dot{background:var(--gold);}
+.sb-badge{margin-left:auto;font-family:var(--mono);font-size:8px;padding:1px 6px;border-radius:10px;flex-shrink:0;}
+.sb-filters{padding:10px 12px;display:flex;flex-direction:column;gap:4px;}
+.sf-row{display:flex;justify-content:space-between;align-items:baseline;}
+.sf-lbl{font-family:var(--mono);font-size:8px;color:var(--ink4);}
+.sf-val{font-size:11px;font-weight:500;color:var(--ink);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sb-pool{padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
+.sp-row{display:flex;flex-direction:column;gap:3px;}
+.sp-top{display:flex;justify-content:space-between;}
+.sp-lbl{font-family:var(--mono);font-size:8px;color:var(--ink4);}
+.sp-val{font-size:11px;font-weight:500;}
+.sp-bar{height:1px;background:var(--rule2);overflow:hidden;}
+.sp-fill{height:100%;background:var(--ink);transition:width .8s ease;}
+.sb-ticker{padding:10px 12px;flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0;}
+.st-lbl{font-family:var(--mono);font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:7px;flex-shrink:0;}
+.tick-item{font-family:var(--mono);font-size:8px;color:var(--ink4);line-height:1.5;padding:3px 0;border-bottom:1px solid var(--rule);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;animation:tickIn .3s var(--ease);}
+@keyframes tickIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.tick-item:last-child{border-bottom:none;}
+.tick-dot{display:inline-block;width:4px;height:4px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+.sb-footer{padding:10px 12px;border-top:1px solid var(--rule);flex-shrink:0;}
+.sb-gdpr{font-family:var(--mono);font-size:8px;color:var(--ink4);display:flex;align-items:center;gap:5px;line-height:1.5;}
 
 /* ── MAIN ── */
-.main{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);}
+.main{display:flex;flex-direction:column;overflow:hidden;background:var(--paper);}
+.panel{display:flex;flex-direction:column;height:100%;overflow:hidden;animation:pIn .2s var(--ease);}
+@keyframes pIn{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
 
-/* ── BUYER PANELS ── */
-.buyer-panel{display:flex;flex-direction:column;height:100%;overflow:hidden;}
-.bp-header{padding:14px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-shrink:0;}
-.bp-header-left{}
-.bp-eyebrow{font-family:"DM Mono",monospace;font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:4px;}
-.bp-title{font-size:15px;font-weight:500;margin-bottom:4px;}
-.bp-desc{font-size:12px;color:var(--mid);line-height:1.5;}
-.bp-header-right{display:flex;gap:8px;flex-shrink:0;}
-.hbtn{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:1px;padding:7px 14px;background:transparent;border:1px solid var(--border2);color:var(--mid);cursor:pointer;transition:all .2s;border-radius:3px;text-transform:uppercase;}
-.hbtn:hover{border-color:rgba(255,255,255,0.25);color:var(--text);}
-.hbtn.primary{border-color:currentColor;color:var(--yellow);}
-.hbtn.primary:hover{background:rgba(232,255,71,0.07);}
+/* ── PANEL HEADER ── */
+.ph{padding:24px 28px 18px;border-bottom:1px solid var(--rule);flex-shrink:0;background:var(--paper);}
+.ph-eye{font-family:var(--mono);font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.ph-rule{flex:1;height:1px;background:var(--rule);}
+.ph-title{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--ink);line-height:1.25;margin-bottom:7px;letter-spacing:-0.3px;}
+.ph-desc{font-size:12px;color:var(--ink3);line-height:1.6;max-width:580px;}
+.ph-actions{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.btn{font-family:var(--mono);font-size:8px;letter-spacing:1.5px;text-transform:uppercase;padding:7px 16px;background:transparent;border:1px solid var(--rule2);color:var(--ink3);cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn:hover{border-color:var(--ink);color:var(--ink);}
+.btn.prim{background:var(--ink);border-color:var(--ink);color:var(--paper);}
+.btn.prim:hover{background:var(--ink2);}
+.btn.gold{border-color:var(--gold);color:var(--gold-dark);}
+.btn.gold:hover{background:var(--gold-bg);}
+.btn.danger{border-color:#D5A0A0;color:var(--red);}
 
-/* metric strip */
-.metric-strip{display:grid;gap:0;border-bottom:1px solid var(--border);flex-shrink:0;}
-.ms-cell{padding:10px 16px;border-right:1px solid var(--border);}
-.ms-cell:last-child{border-right:none;}
-.ms-lbl{font-family:"DM Mono",monospace;font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-bottom:3px;}
-.ms-val{font-size:20px;font-weight:500;font-family:"Bebas Neue",sans-serif;letter-spacing:1px;line-height:1;}
-.ms-delta{font-size:10px;color:var(--dim);margin-top:2px;}
+/* ── METRIC STRIP ── */
+.mstrip{display:grid;border-bottom:1px solid var(--rule);flex-shrink:0;background:var(--paper2);}
+.mc{padding:12px 20px;border-right:1px solid var(--rule);}
+.mc:last-child{border-right:none;}
+.mc-lbl{font-family:var(--mono);font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px;}
+.mc-val{font-family:var(--serif);font-size:20px;font-weight:400;line-height:1;transition:color .3s;}
+.mc-delta{font-size:10px;color:var(--ink4);margin-top:3px;}
 
-/* content grid */
-.content-area{display:grid;flex:1;overflow:hidden;}
-.c-panel{padding:16px;overflow-y:auto;border-right:1px solid var(--border);}
-.c-panel:last-child{border-right:none;}
-.c-panel::-webkit-scrollbar{width:2px;}
-.c-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);}
+/* ── CONTENT ── */
+.bgrid{display:grid;flex:1;overflow:hidden;}
+.bcol{overflow-y:auto;border-right:1px solid var(--rule);padding:18px 20px;}
+.bcol:last-child{border-right:none;}
+.bcol::-webkit-scrollbar{width:2px;}
+.bcol::-webkit-scrollbar-thumb{background:var(--rule2);}
+.col-title{font-family:var(--mono);font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:12px;}
 
-.panel-hdr{font-family:"DM Mono",monospace;font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:12px;}
-
-/* query builder */
-.qblock{background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:12px;margin-bottom:10px;border-radius:3px;}
-.qblock-lbl{font-size:11px;color:var(--mid);margin-bottom:8px;}
+/* ── QUERY BUILDER ── */
+.qb{border:1px solid var(--rule);padding:12px;margin-bottom:10px;background:var(--paper2);}
+.qb-lbl{font-size:11px;color:var(--ink3);margin-bottom:8px;}
+.qb-sub{font-size:10px;color:var(--ink4);margin-top:5px;line-height:1.4;}
 .chips{display:flex;flex-wrap:wrap;gap:5px;}
-.chip{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:1px;padding:4px 10px;border:1px solid var(--border2);background:transparent;color:var(--dim);cursor:pointer;transition:all .15s;border-radius:2px;white-space:nowrap;}
-.chip:hover{color:var(--mid);}
-.chip.on{color:var(--text);font-weight:500;}
+.chip{font-family:var(--mono);font-size:8px;padding:4px 10px;border:1px solid var(--rule2);background:transparent;color:var(--ink4);cursor:pointer;transition:all .15s;white-space:nowrap;user-select:none;letter-spacing:.3px;}
+.chip:hover{color:var(--ink);border-color:var(--ink5);}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper);}
+.inp{width:100%;font-family:var(--mono);font-size:11px;background:var(--paper);border:1px solid var(--rule2);padding:6px 10px;color:var(--ink);transition:border-color .2s;}
+.inp:focus{outline:none;border-color:var(--ink);}
 
-/* findings */
-.finding{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+/* ── RULE COMPOSER ── */
+.rule{display:flex;align-items:center;gap:7px;padding:7px 10px;background:var(--paper);border:1px solid var(--rule);font-family:var(--mono);font-size:9px;margin-bottom:5px;animation:tickIn .2s var(--ease);}
+.rule-field{color:var(--blue);}
+.rule-op{color:var(--ink4);}
+.rule-val{color:var(--green);flex:1;}
+.rule-del{color:var(--ink4);cursor:pointer;margin-left:auto;padding:0 4px;transition:color .15s;}
+.rule-del:hover{color:var(--red);}
+.rule-conn{font-family:var(--mono);font-size:8px;color:var(--ink4);padding:2px 10px;display:block;}
+.rule-add{font-family:var(--mono);font-size:8px;color:var(--ink4);cursor:pointer;padding:6px 10px;border:1px dashed var(--rule2);text-align:center;transition:all .2s;letter-spacing:.5px;}
+.rule-add:hover{color:var(--ink);border-color:var(--ink5);}
+
+/* ── FINDINGS ── */
+.finding{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);}
 .finding:last-child{border-bottom:none;}
-.finding-num{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"DM Mono",monospace;font-size:9px;font-weight:500;flex-shrink:0;margin-top:1px;}
-.finding-body{flex:1;}
-.finding-title{font-size:12px;font-weight:500;margin-bottom:2px;}
-.finding-desc{font-size:11px;color:var(--mid);line-height:1.5;}
-.finding-tag{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:1px;padding:2px 8px;border-radius:2px;margin-top:4px;display:inline-block;}
+.fn{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;font-weight:500;flex-shrink:0;margin-top:1px;}
+.fb{flex:1;}
+.ft{font-size:12px;font-weight:500;color:var(--ink);margin-bottom:3px;}
+.fd{font-size:11px;color:var(--ink3);line-height:1.5;}
+.ftag{font-family:var(--mono);font-size:8px;letter-spacing:.3px;padding:2px 8px;margin-top:5px;display:inline-block;}
 
-/* result rows */
-.rrow{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
-.rrow:last-child{border-bottom:none;}
-.rrow-lbl{font-size:12px;color:var(--mid);}
-.rrow-val{font-size:12px;font-weight:500;}
+/* ── RESULT ROWS ── */
+.rr{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--rule);}
+.rr:last-child{border-bottom:none;}
+.rl{font-size:11px;color:var(--ink3);}
+.rv{font-size:12px;font-weight:500;}
 
-/* suggestion box */
-.suggest{padding:10px 12px;border-left:2px solid;margin-top:10px;}
-.suggest-title{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
-.suggest-text{font-size:11px;line-height:1.5;}
+/* ── SUGGEST ── */
+.sbox{padding:10px 14px;border-left:2px solid;margin-top:12px;}
+.sb-t{font-family:var(--mono);font-size:7px;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.sb-d{font-size:11px;line-height:1.5;}
 
-/* compare bar */
-.compare-bar{border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;flex-shrink:0;}
-.cb-side{padding:10px 16px;display:flex;align-items:center;gap:10px;}
-.cb-side:first-child{border-right:1px solid var(--border);}
-.cb-label{font-family:"DM Mono",monospace;font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);}
-.cb-val{font-size:11px;color:var(--mid);}
-.cb-add{font-size:11px;color:var(--dim);cursor:pointer;font-style:italic;}
-.cb-add:hover{color:var(--mid);}
+/* ── LINEAGE ── */
+.lineage{border:1px solid var(--rule);overflow:hidden;margin-top:12px;}
+.lin-hdr{font-family:var(--mono);font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);padding:6px 12px;border-bottom:1px solid var(--rule);background:var(--paper2);}
+.lin-row{display:grid;grid-template-columns:90px 72px 105px 48px 1fr;font-family:var(--mono);font-size:8px;border-bottom:1px solid var(--rule);transition:background .15s;cursor:default;}
+.lin-row:hover{background:var(--paper2);}
+.lin-row:last-child{border-bottom:none;}
+.lc{padding:6px 10px;border-right:1px solid var(--rule);}
+.lc:last-child{border-right:none;}
 
-/* map */
+/* ── API VIEW ── */
+.api-view{background:var(--paper2);border:1px solid var(--rule);padding:12px;margin-top:10px;overflow-x:auto;animation:pIn .25s var(--ease);}
+.api-code{font-family:var(--mono);font-size:9px;line-height:1.7;white-space:pre;color:var(--ink3);}
+.ak{color:var(--blue);}
+.as{color:var(--green);}
+.an{color:var(--amber);}
+.ab{color:var(--media);}
+
+/* ── MAP ── */
+.map-wrap{position:relative;overflow:hidden;flex:1;}
 #city-map{width:100%;height:100%;}
-.map-wrap{position:relative;overflow:hidden;}
-.mapboxgl-ctrl-bottom-right,.mapboxgl-ctrl-bottom-left,.mapboxgl-ctrl-top-right{display:none!important;}
-.map-overlay-badge{position:absolute;font-family:"DM Mono",monospace;font-size:9px;letter-spacing:1px;padding:5px 10px;background:rgba(3,7,16,0.95);border:1px solid;pointer-events:none;text-transform:uppercase;}
+.map-badge{position:absolute;font-family:var(--mono);font-size:8px;letter-spacing:1px;padding:5px 10px;background:rgba(247,244,239,0.96);border:1px solid;pointer-events:none;text-transform:uppercase;}
+.map-legend{position:absolute;bottom:16px;left:16px;background:rgba(247,244,239,0.96);border:1px solid var(--rule);padding:10px 12px;}
+.ml-row{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-family:var(--mono);font-size:8px;color:var(--ink3);}
+.ml-row:last-child{margin-bottom:0;}
+.ml-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.map-popup{position:absolute;background:rgba(247,244,239,0.97);border:1px solid var(--rule);padding:10px 12px;min-width:180px;pointer-events:none;animation:pIn .2s var(--ease);z-index:50;}
+.map-popup-title{font-family:var(--serif);font-size:12px;margin-bottom:6px;}
+.map-popup-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;padding:2px 0;border-bottom:1px solid var(--rule);}
+.map-popup-row:last-child{border-bottom:none;}
 
-/* run btn */
-.run-row{padding:10px 16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
-.run-hint{font-size:11px;color:var(--dim);line-height:1.4;}
-.run-btn{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:9px 20px;border:1px solid;cursor:pointer;transition:all .2s;background:transparent;border-radius:2px;}
-.run-btn:hover{filter:brightness(1.2);}
+/* ── VD MODAL ── */
+.modal-overlay{position:absolute;inset:0;background:rgba(26,26,24,0.6);z-index:200;display:flex;align-items:center;justify-content:center;animation:fdIn .2s var(--ease);}
+@keyframes fdIn{from{opacity:0}to{opacity:1}}
+.modal-card{background:var(--paper);border:1px solid var(--rule);border-top:2px solid var(--gold);width:520px;max-height:80vh;display:flex;flex-direction:column;animation:pIn .25s var(--ease);}
+.modal-hdr{padding:16px 20px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;background:var(--paper2);}
+.modal-title{font-family:var(--serif);font-size:16px;}
+.modal-close{font-size:20px;cursor:pointer;color:var(--ink4);transition:color .15s;line-height:1;}
+.modal-close:hover{color:var(--ink);}
+.modal-body{padding:20px;overflow-y:auto;flex:1;}
+.modal-section-title{font-family:var(--mono);font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px;margin-top:16px;}
+.modal-section-title:first-child{margin-top:0;}
+.vd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px;}
+.vd-metric{background:var(--paper2);border:1px solid var(--rule);padding:10px;}
+.vd-metric-lbl{font-family:var(--mono);font-size:7px;color:var(--ink4);margin-bottom:4px;letter-spacing:.5px;}
+.vd-metric-val{font-family:var(--serif);font-size:18px;line-height:1;}
+.vd-bar{height:2px;background:var(--rule2);margin-top:4px;overflow:hidden;}
+.vd-bar-fill{height:100%;transition:width .5s ease;}
 
-/* audience card */
-.aud-card{border:1px solid var(--border);padding:12px;margin-bottom:10px;border-radius:3px;}
-.aud-card-title{font-size:12px;font-weight:500;margin-bottom:4px;}
-.aud-card-desc{font-size:11px;color:var(--mid);line-height:1.5;margin-bottom:8px;}
-.aud-tags{display:flex;flex-wrap:wrap;gap:4px;}
-.aud-tag{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:1px;padding:2px 8px;border-radius:2px;}
+/* ── EXPORT MODAL ── */
+.export-opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--rule);margin-bottom:8px;cursor:pointer;transition:all .15s;}
+.export-opt:hover{border-color:var(--ink2);background:var(--paper2);}
+.export-opt.sel{border-color:var(--gold);background:var(--gold-bg);}
+.export-icon{width:32px;height:32px;background:var(--paper2);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.export-name{font-size:12px;font-weight:500;margin-bottom:2px;}
+.export-desc{font-size:10px;color:var(--ink3);}
 
-/* oem chart area */
-.mini-chart{height:60px;position:relative;margin:8px 0;}
-.chart-bars{display:flex;align-items:flex-end;gap:2px;height:100%;}
-.cbar{flex:1;border-radius:1px 1px 0 0;transition:height .4s ease,background .3s;}
-.chart-labels{display:flex;gap:2px;margin-top:4px;}
-.chart-lbl{flex:1;font-family:"DM Mono",monospace;font-size:7px;text-align:center;color:var(--dim);}
+/* ── KB MODAL ── */
+.kb-row{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid var(--rule);}
+.kb-row:last-child{border-bottom:none;}
+.kb-keys{display:flex;gap:4px;}
+.kb-key{font-family:var(--mono);font-size:9px;padding:2px 7px;border:1px solid var(--rule2);color:var(--ink3);background:var(--paper2);}
+.kb-action{font-size:11px;color:var(--ink3);}
 
-/* anomaly alert */
-.alert-row{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-left:2px solid;margin-bottom:6px;background:rgba(255,255,255,0.02);}
+/* ── TOUR ── */
+.tour-overlay{position:absolute;inset:0;z-index:500;pointer-events:none;}
+.tour-tooltip{position:absolute;background:var(--paper);border:1px solid var(--rule);border-top:2px solid var(--gold);padding:14px 16px;width:250px;pointer-events:all;animation:pIn .25s var(--ease);}
+.tour-step{font-family:var(--mono);font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dark);margin-bottom:5px;}
+.tour-title{font-family:var(--serif);font-size:14px;margin-bottom:5px;}
+.tour-desc{font-size:11px;color:var(--ink3);line-height:1.5;margin-bottom:12px;}
+.tour-btns{display:flex;justify-content:space-between;align-items:center;}
+.tour-skip{font-size:10px;color:var(--ink4);cursor:pointer;}
+.tour-skip:hover{color:var(--ink);}
+.tour-next{font-family:var(--mono);font-size:8px;padding:5px 14px;background:var(--ink);border:1px solid var(--ink);color:var(--paper);cursor:pointer;letter-spacing:1px;transition:all .2s;}
+.tour-next:hover{background:var(--ink2);}
+
+/* ── COMPARE BAR ── */
+.compare-bar{border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;flex-shrink:0;background:var(--paper2);}
+.cb{padding:9px 20px;display:flex;align-items:center;gap:10px;}
+.cb:first-child{border-right:1px solid var(--rule);}
+.cb-lbl{font-family:var(--mono);font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);flex-shrink:0;}
+.cb-val{font-size:11px;color:var(--ink3);}
+.cb-add{font-size:11px;color:var(--ink4);cursor:pointer;font-style:italic;transition:color .15s;}
+.cb-add:hover{color:var(--ink);}
+
+/* ── FLEET GRID ── */
+.fo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.fo-card{background:var(--paper2);border:1px solid var(--rule);padding:14px;cursor:pointer;transition:all .15s;}
+.fo-card:hover{border-color:var(--ink2);background:var(--paper);}
+.fo-lbl{font-family:var(--mono);font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px;}
+.fo-val{font-family:var(--serif);font-size:22px;line-height:1;}
+.fo-sub{font-size:10px;color:var(--ink4);margin-top:4px;}
+
+/* ── OEM CHART ── */
+.oem-chart-wrap{border:1px solid var(--rule);padding:12px;background:var(--paper2);margin:8px 0;}
+.oem-bars{display:flex;align-items:flex-end;gap:3px;height:56px;}
+.oem-bar{flex:1;border-radius:0;transition:height .5s ease,background .3s;cursor:default;}
+.oem-xlbls{display:flex;gap:3px;margin-top:5px;}
+.oem-xlbl{flex:1;font-family:var(--mono);font-size:7px;text-align:center;color:var(--ink4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ── PI CARDS ── */
+.pi-card{border:1px solid var(--rule);padding:14px;margin-bottom:10px;cursor:pointer;transition:border-color .15s;position:relative;overflow:hidden;}
+.pi-card:hover{border-color:var(--ink2);}
+.pi-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+.pi-card.high::before{background:var(--red);}
+.pi-card.med::before{background:var(--amber);}
+.pi-card.insight::before{background:var(--blue);}
+.pi-title{font-family:var(--serif);font-size:13px;font-weight:400;margin-bottom:5px;padding-left:10px;line-height:1.3;}
+.pi-desc{font-size:11px;color:var(--ink3);line-height:1.6;padding-left:10px;}
+.pi-sources{display:flex;gap:5px;margin-top:8px;padding-left:10px;}
+.pi-src{font-family:var(--mono);font-size:8px;padding:2px 8px;border:1px solid;}
+.pi-val{font-family:var(--serif);font-size:20px;float:right;color:var(--ink);}
+
+/* ── ALERTS ── */
+.alert{display:flex;gap:12px;padding:12px 14px;border-left:2px solid;margin-bottom:8px;cursor:pointer;transition:background .15s;}
+.alert:hover{background:var(--paper2);}
 .alert-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-top:1px;}
-.alert-body{}
-.alert-title{font-size:12px;font-weight:500;margin-bottom:2px;}
-.alert-desc{font-size:11px;color:var(--mid);line-height:1.4;}
+.alert-time{font-family:var(--mono);font-size:8px;color:var(--ink4);white-space:nowrap;margin-top:2px;}
+
+/* ── COMPARE TABLE ── */
+.sc-table{border:1px solid var(--rule);overflow:hidden;}
+.sc-thead{display:grid;border-bottom:1px solid var(--rule);background:var(--paper2);}
+.sc-th{padding:8px 12px;font-family:var(--mono);font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);border-right:1px solid var(--rule);}
+.sc-th:last-child{border-right:none;}
+.sc-row{display:grid;border-bottom:1px solid var(--rule);transition:background .15s;}
+.sc-row:hover{background:var(--paper2);}
+.sc-row:last-child{border-bottom:none;}
+.sc-td{padding:8px 12px;font-size:11px;border-right:1px solid var(--rule);}
+.sc-td:last-child{border-right:none;}
+.sc-td.lbl{color:var(--ink3);}
+.sc-td.delta{font-family:var(--mono);font-size:10px;font-weight:500;}
+
+/* ── SAVED ROWS ── */
+.saved-row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--rule);cursor:pointer;transition:background .15s;}
+.saved-row:hover{background:var(--paper2);}
+.saved-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.saved-run{font-family:var(--mono);font-size:8px;padding:4px 12px;border:1px solid var(--rule2);color:var(--ink3);transition:all .2s;white-space:nowrap;}
+.saved-run:hover{border-color:var(--ink);color:var(--ink);}
+
+/* ── SCHEDULE ── */
+.sched-form{background:var(--paper2);border:1px solid var(--rule);padding:14px;margin-bottom:12px;}
+.sf-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.sf-row:last-child{margin-bottom:0;}
+.sf-lbl{font-size:11px;color:var(--ink3);min-width:80px;flex-shrink:0;}
+.sched-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--rule);margin-bottom:6px;transition:border-color .15s;}
+.sched-row:hover{border-color:var(--ink5);}
+.sched-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+/* ── EMPTY STATE ── */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:40px;text-align:center;gap:10px;}
+.empty-icon{font-size:28px;opacity:.2;}
+.empty-text{font-size:12px;color:var(--ink4);line-height:1.7;}
+.empty-text strong{color:var(--ink3);}
+
+/* ── MAPBOX OVERRIDES ── */
+.mapboxgl-ctrl-bottom-right,.mapboxgl-ctrl-bottom-left,.mapboxgl-ctrl-top-right,.mapboxgl-ctrl-top-left{display:none!important;}
 </style>
 </head>
 <body>
-<div class="app">
 
-  <!-- TOPBAR -->
+<div class="app" id="app">
   <div class="topbar">
-    <div class="tb-brand">
-      <div class="tb-brand-name">AD360 PLATFORM</div>
-      <div class="tb-brand-sub">Mobility data exchange</div>
+    <div class="tb-brand" onclick="startTour()" title="Click for guided tour">
+      <div>
+        <div class="tb-brand-name">AD360</div>
+        <div class="tb-brand-sub">Data exchange</div>
+      </div>
     </div>
-    <div class="tb-tabs">
-      <button class="tb-tab active" id="tab-ins" onclick="switchBuyer('ins')" style="border-bottom-color:var(--ins);">
-        <div class="tdot" style="background:var(--ins);"></div>Insurance
+    <div class="tb-buyers">
+      <button class="tb-buyer active" id="tab-ins" onclick="switchBuyer('ins')">
+        <div class="bdot" style="background:var(--ins);color:var(--ins);"></div>Insurance<span class="kb-hint">1</span>
       </button>
-      <button class="tb-tab" id="tab-city" onclick="switchBuyer('city')">
-        <div class="tdot" style="background:var(--city);"></div>City authority
+      <button class="tb-buyer" id="tab-city" onclick="switchBuyer('city')">
+        <div class="bdot" style="background:var(--city);color:var(--city);"></div>City authority<span class="kb-hint">2</span>
       </button>
-      <button class="tb-tab" id="tab-media" onclick="switchBuyer('media')">
-        <div class="tdot" style="background:var(--media);"></div>Media &amp; advertising
+      <button class="tb-buyer" id="tab-media" onclick="switchBuyer('media')">
+        <div class="bdot" style="background:var(--media);color:var(--media);"></div>Media &amp; ads<span class="kb-hint">3</span>
       </button>
-      <button class="tb-tab" id="tab-oem" onclick="switchBuyer('oem')">
-        <div class="tdot" style="background:var(--amber);"></div>Automaker
+      <button class="tb-buyer" id="tab-oem" onclick="switchBuyer('oem')">
+        <div class="bdot" style="background:var(--oem);color:var(--oem);"></div>Automaker<span class="kb-hint">4</span>
+      </button>
+      <div class="tb-sep"></div>
+      <button class="tb-buyer" id="tab-platform" onclick="switchBuyer('platform')">
+        <div class="bdot" style="background:var(--gold);color:var(--gold);"></div>Platform intelligence<span class="kb-hint">5</span>
       </button>
     </div>
     <div class="tb-right">
-      <div class="tb-pool">
-        <div class="tb-pool-val" id="pool-counter">3,241</div>
-        <div class="tb-pool-lbl">Vehicles live</div>
+      <div class="tb-stat"><div class="tb-stat-val" id="pool-v">3,241</div><div class="tb-stat-lbl">Vehicles live</div></div>
+      <div class="tb-stat"><div class="tb-stat-val" id="pool-dp">84M</div><div class="tb-stat-lbl">Data points</div></div>
+      <div class="tb-stat"><div class="tb-stat-val" id="pool-q">1,847</div><div class="tb-stat-lbl">Queries today</div></div>
+      <div class="tb-live"><div class="tb-live-dot"></div>GDPR live</div>
+      <div class="tb-bell" onclick="toggleNotif()" id="bell-btn">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5a4.5 4.5 0 00-4.5 4.5v2.5L1 10h12l-1.5-1.5V6A4.5 4.5 0 007 1.5z" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 10.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.2"/></svg>
+        <div class="tb-bell-badge" id="bell-badge">3</div>
       </div>
-      <div class="tb-sep"></div>
-      <div class="tb-pool">
-        <div class="tb-pool-val" style="color:var(--green)" id="dp-counter">84M</div>
-        <div class="tb-pool-lbl">Data points today</div>
-      </div>
-      <div class="tb-sep"></div>
-      <div class="tb-gdpr"><div class="tb-gdpr-dot"></div>GDPR compliant</div>
     </div>
   </div>
 
-  <!-- BODY -->
-  <div class="body">
+  <div class="notif-panel" id="notif-panel">
+    <div class="notif-hdr"><div class="notif-hdr-title">Notifications</div><div class="notif-clear" onclick="clearNotifs()">Clear all</div></div>
+    <div id="notif-list"></div>
+  </div>
 
-    <!-- SIDEBAR -->
+  <div class="app-body">
     <div class="sidebar">
-      <div class="sb-section">
-        <div class="sb-label">Query type</div>
-        <div class="sb-item active" id="sb-profile" onclick="setSbItem('profile',this)">
-          <div class="sb-icon" style="background:rgba(55,138,221,0.15);">&#x1F4CB;</div>
-          <span id="sb-profile-lbl">Vehicle profile</span>
-          <span class="sb-badge" id="sb-active-badge" style="background:rgba(55,138,221,0.15);color:var(--ins);">Active</span>
+      <div class="sb-sec">
+        <div class="sb-lbl">Query type</div>
+        <div class="sb-item active" id="sb-profile" onclick="setView('profile',this)">
+          <div class="sb-item-dot"></div><span id="sb-profile-lbl">Vehicle profile</span>
+          <span class="sb-badge" id="sb-active-badge" style="background:var(--ink);color:var(--gold);">Active</span>
         </div>
-        <div class="sb-item" id="sb-fleet" onclick="setSbItem('fleet',this)">
-          <div class="sb-icon" style="background:rgba(255,255,255,0.05);">&#x1F697;</div>
-          <span id="sb-fleet-lbl">Fleet overview</span>
+        <div class="sb-item" id="sb-fleet" onclick="setView('fleet',this)">
+          <div class="sb-item-dot"></div><span id="sb-fleet-lbl">Fleet overview</span>
         </div>
-        <div class="sb-item" id="sb-alert" onclick="setSbItem('alert',this)">
-          <div class="sb-icon" style="background:rgba(226,75,74,0.12);">&#x1F514;</div>
-          <span>Anomaly alerts</span>
-          <span class="sb-badge" style="background:rgba(226,75,74,0.15);color:var(--red);">3 new</span>
+        <div class="sb-item" id="sb-compare" onclick="setView('compare',this)">
+          <div class="sb-item-dot"></div><span id="sb-compare-lbl">Scenario compare</span>
         </div>
-        <div class="sb-item" id="sb-saved" onclick="setSbItem('saved',this)">
-          <div class="sb-icon" style="background:rgba(255,255,255,0.05);">&#x1F4C1;</div>
-          <span>Saved queries</span>
+        <div class="sb-item" id="sb-alert" onclick="setView('alert',this)">
+          <div class="sb-item-dot" style="background:#C8352A;"></div>Anomaly alerts
+          <span class="sb-badge" style="background:var(--red-bg);color:var(--red);" id="alert-badge">3</span>
         </div>
-      </div>
-
-      <div class="sb-section">
-        <div class="sb-label">Active filters</div>
-        <div class="sb-filters" id="sb-filters">
-          <div class="sb-filter-row"><span class="sb-filter-lbl">Buyer</span><span class="sb-filter-val" id="sf-buyer">Insurance</span></div>
-          <div class="sb-filter-row"><span class="sb-filter-lbl">Vehicle</span><span class="sb-filter-val" id="sf-vehicle">MO-4471</span></div>
-          <div class="sb-filter-row"><span class="sb-filter-lbl">Period</span><span class="sb-filter-val" id="sf-period">90 days</span></div>
-          <div class="sb-filter-row"><span class="sb-filter-lbl">Categories</span><span class="sb-filter-val" id="sf-cats">4 selected</span></div>
+        <div class="sb-item" id="sb-schedule" onclick="setView('schedule',this)">
+          <div class="sb-item-dot"></div>Scheduled queries
+        </div>
+        <div class="sb-item" id="sb-saved" onclick="setView('saved',this)">
+          <div class="sb-item-dot"></div>Saved queries
         </div>
       </div>
-
-      <div class="sb-section">
-        <div class="sb-label">Data pool</div>
-        <div class="sb-metrics">
-          <div class="sbm-row">
-            <div class="sbm-top"><span class="sbm-lbl">Hamburg coverage</span><span class="sbm-val" style="color:var(--yellow);">81%</span></div>
-            <div class="sbm-bar"><div class="sbm-fill" style="width:81%;background:var(--yellow);"></div></div>
-          </div>
-          <div class="sbm-row">
-            <div class="sbm-top"><span class="sbm-lbl">User consent rate</span><span class="sbm-val" style="color:var(--green);">91%</span></div>
-            <div class="sbm-bar"><div class="sbm-fill" style="width:91%;background:var(--green);"></div></div>
-          </div>
-          <div class="sbm-row">
-            <div class="sbm-top"><span class="sbm-lbl">Data freshness</span><span class="sbm-val" style="color:var(--cyan);">Real-time</span></div>
-            <div class="sbm-bar"><div class="sbm-fill" style="width:98%;background:var(--cyan);"></div></div>
-          </div>
-          <div class="sbm-row">
-            <div class="sbm-top"><span class="sbm-lbl">Query API uptime</span><span class="sbm-val" style="color:var(--green);">99.97%</span></div>
-            <div class="sbm-bar"><div class="sbm-fill" style="width:99.97%;background:var(--green);"></div></div>
-          </div>
+      <div class="sb-sec">
+        <div class="sb-lbl">Active filters</div>
+        <div class="sb-filters">
+          <div class="sf-row"><span class="sf-lbl">Buyer</span><span class="sf-val" id="sf-buyer">Insurance</span></div>
+          <div class="sf-row"><span class="sf-lbl">Vehicle</span><span class="sf-val" id="sf-vehicle">MO-4471</span></div>
+          <div class="sf-row"><span class="sf-lbl">Period</span><span class="sf-val" id="sf-period">90 days</span></div>
+          <div class="sf-row"><span class="sf-lbl">Categories</span><span class="sf-val" id="sf-cats">4 selected</span></div>
         </div>
       </div>
-
+      <div class="sb-sec">
+        <div class="sb-lbl">Pool health</div>
+        <div class="sb-pool">
+          <div class="sp-row"><div class="sp-top"><span class="sp-lbl">Hamburg coverage</span><span class="sp-val">81%</span></div><div class="sp-bar"><div class="sp-fill" style="width:81%;"></div></div></div>
+          <div class="sp-row"><div class="sp-top"><span class="sp-lbl">Consent rate</span><span class="sp-val">91%</span></div><div class="sp-bar"><div class="sp-fill" style="width:91%;"></div></div></div>
+          <div class="sp-row"><div class="sp-top"><span class="sp-lbl">API uptime</span><span class="sp-val">99.97%</span></div><div class="sp-bar"><div class="sp-fill" style="width:99.97%;"></div></div></div>
+          <div class="sp-row"><div class="sp-top"><span class="sp-lbl">Data freshness</span><span class="sp-val">Real-time</span></div><div class="sp-bar"><div class="sp-fill" style="width:98%;"></div></div></div>
+        </div>
+      </div>
+      <div class="sb-ticker">
+        <div class="st-lbl">Live feed</div>
+        <div id="ticker-feed"></div>
+      </div>
       <div class="sb-footer">
-        <div class="sb-footer-txt">
+        <div class="sb-gdpr">
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1.5" y="4.5" width="7" height="5" rx="1" stroke="currentColor" stroke-width="1"/><path d="M3 4.5V3a2 2 0 014 0v1.5" stroke="currentColor" stroke-width="1"/></svg>
-          All data anonymised · GDPR Art. 6(1)(a) · Consent per category
+          GDPR &middot; Anonymised &middot; Consent per category &middot; <span style="cursor:pointer;text-decoration:underline;" onclick="showKb()">? shortcuts</span>
         </div>
       </div>
     </div>
-
-    <!-- MAIN CONTENT -->
     <div class="main" id="main-content"></div>
-
   </div>
+
+  <div class="tour-overlay" id="tour-overlay" style="display:none;"></div>
+  <div id="modal-wrap"></div>
 </div>
 
 <script>
-var TOKEN = 'pk.eyJ1Ijoic2ltb25yZXV0eiIsImEiOiJjbW54NmUxaGMwMW5yMnFzOG12ZHBzOXJiIn0.gVmqoI1F82W0V839ezA2ZA';
-var currentBuyer = 'ins';
-var currentView = 'profile';
-var mapInstance = null;
-var queried = {ins:false,city:false,media:false,oem:false};
+/* ══ GLOBALS ══════════════════════════════════════════════════════════ */
+var TOKEN='pk.eyJ1Ijoic2ltb25yZXV0eiIsImEiOiJjbW54NmUxaGMwMW5yMnFzOG12ZHBzOXJiIn0.gVmqoI1F82W0V839ezA2ZA';
+var buyer='ins', view='profile', mapInst=null, apiMode=false;
+var queried={ins:false,city:false,media:false,oem:false};
+var notifOpen=false, tourStep=0, tourActive=false;
+var dpVal=84.0, qVal=1847, vVal=3241, tickIdx=0;
 
-var buyerColors = {ins:'var(--ins)',city:'var(--city)',media:'var(--media)',oem:'var(--amber)'};
-var buyerNames = {ins:'Insurance',city:'City authority',media:'Media & ads',oem:'Automaker'};
-
-var insState = {
-  period:'90 days',
-  cats:['Braking behaviour','Speed patterns','Time of day','Vehicle wear'],
-  benchmark:'Full MOIA fleet',
-  output:'Dashboard'
-};
-var cityState = {
-  topics:['Road damage','Traffic light faults'],
-  area:'All Hamburg',
-  window:'Last 24 hours'
-};
-var mediaState = {
-  segment:'Gym & fitness',
-  district:'Altona + Eimsbüttel',
-  window:'Last 30 days'
-};
-var oemState = {
-  model:'MOIA Gen-2 Electric',
-  metric:'Brake wear',
-  groupBy:'Route type',
-  period:'Last 6 months'
+/* ══ STATE ════════════════════════════════════════════════════════════ */
+var S={
+  ins:{period:'90 days',cats:['Braking behaviour','Speed patterns','Time of day','Vehicle wear'],bench:'Full MOIA fleet',vehicle:'MO-4471',rules:[{f:'brake_events',op:'>',v:'3'},{f:'speed_compliance',op:'<',v:'95'}]},
+  city:{topics:['Road damage','Traffic light faults'],area:'All Hamburg',win:'Last 24 hours'},
+  media:{seg:'Gym & fitness',dist:'Altona + Eimsbüttel',win:'Last 30 days'},
+  oem:{model:'MOIA Gen-2',metric:'Brake wear',group:'Route type',period:'Last 6 months'},
+  exportFmt:'PDF summary'
 };
 
-function switchBuyer(b) {
-  currentBuyer = b;
-  currentView = 'profile';
-  document.querySelectorAll('.tb-tab').forEach(function(t){ t.classList.remove('active'); t.style.borderBottomColor='transparent'; });
-  var tab = document.getElementById('tab-'+b);
-  tab.classList.add('active');
-  tab.style.borderBottomColor = 'var(--'+b+')';
-  document.getElementById('sf-buyer').textContent = buyerNames[b];
-  // Reset sidebar active state
+/* ══ CONSTANTS ════════════════════════════════════════════════════════ */
+var BC={ins:'var(--ins)',city:'var(--city)',media:'var(--media)',oem:'var(--oem)',platform:'var(--gold)'};
+var BN={ins:'Insurance',city:'City authority',media:'Media & Ads',oem:'Automaker',platform:'Platform'};
+var BBG={ins:'var(--ins-bg)',city:'var(--city-bg)',media:'var(--media-bg)',oem:'var(--oem-bg)',platform:'var(--plat-bg)'};
+
+/* ══ TICKER ═══════════════════════════════════════════════════════════ */
+var TICKS=[
+  {c:'#854F0B',t:'Road damage · Reeperbahn km 0.4 · conf. 91%'},
+  {c:'#185FA5',t:'Risk query · MO-4471 · score 28/100'},
+  {c:'#3B6D11',t:'Brake event · MO-3821 · Altona · 2.1/100km'},
+  {c:'#A32D2D',t:'Near-miss event · MO-5104 · Hauptbahnhof'},
+  {c:'#185FA5',t:'City query · Traffic light faults · 3 found'},
+  {c:'#534AB7',t:'Audience segment · Gym & fitness · 14,800'},
+  {c:'#854F0B',t:'Battery stress · Gen-2 fleet · winter zone'},
+  {c:'#3B6D11',t:'Consent updated · 312 vehicles opted in'},
+  {c:'#185FA5',t:'Fleet overview · 847 vehicles queried'},
+  {c:'#A32D2D',t:'Pothole cluster · Billstedter Hauptstr.'},
+  {c:'#185FA5',t:'Black ice · Elbbruecken · 43 min early'},
+  {c:'#854F0B',t:'Damper anomaly · 12 Gen-2 vehicles'},
+  {c:'#534AB7',t:'Airport segment · 6,400 profiles · intent 91'},
+  {c:'#854F0B',t:'Service threshold · MO-2241 · brake pads'},
+  {c:'#3B6D11',t:'OTA update queued · Gen-2 thermal mgmt'},
+  {c:'#8B6914',t:'Cross-stream insight · Reeperbahn · all 4 streams'}
+];
+function addTick(){
+  var feed=document.getElementById('ticker-feed'); if(!feed) return;
+  var ev=TICKS[tickIdx%TICKS.length]; tickIdx++;
+  var now=new Date();
+  var ts=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+  var el=document.createElement('div'); el.className='tick-item';
+  el.innerHTML='<span class="tick-dot" style="background:'+ev.c+'"></span><span style="color:var(--ink4)">'+ts+'</span> '+ev.t;
+  feed.insertBefore(el,feed.firstChild);
+  while(feed.children.length>8) feed.removeChild(feed.lastChild);
+}
+setInterval(addTick,1800); addTick(); setTimeout(addTick,500); setTimeout(addTick,1100);
+
+/* ══ LIVE COUNTERS ════════════════════════════════════════════════════ */
+setInterval(function(){
+  vVal=3241+Math.floor(Math.random()*8)-3;
+  var ve=document.getElementById('pool-v'); if(ve) ve.textContent=vVal.toLocaleString();
+  dpVal=Math.round((dpVal+Math.random()*0.4)*10)/10;
+  var de=document.getElementById('pool-dp'); if(de) de.textContent=dpVal.toFixed(1)+'M';
+  qVal+=Math.floor(Math.random()*4);
+  var qe=document.getElementById('pool-q'); if(qe) qe.textContent=qVal.toLocaleString();
+},3000);
+
+/* ══ NOTIFICATIONS ════════════════════════════════════════════════════ */
+var NOTIFS=[
+  {c:'#A32D2D',t:'Critical: Damper failure risk — 12 Gen-2 vehicles',sub:'Billstedt corridor · immediate inspection recommended',time:'2 min ago',b:'oem'},
+  {c:'#A32D2D',t:'Critical: Traffic light fault — Stresemannstr./Altona',sub:'Not yet in city fault system · dispatch recommended',time:'14 min ago',b:'city'},
+  {c:'#854F0B',t:'Brake anomaly — 14 vehicles in Reeperbahn corridor',sub:'Premium adjustment or maintenance recommended',time:'2 hrs ago',b:'ins'},
+  {c:'#854F0B',t:'Battery OTA patch available — Gen-2 fleet',sub:'Winter degradation +18% · patch ready, no recall',time:'2 days ago',b:'oem'},
+  {c:'#3B6D11',t:'New opt-ins — 312 vehicles added to media pool',sub:'Audience segments updated · quality improved',time:'Today',b:'media'}
+];
+function buildNotifs(){
+  var el=document.getElementById('notif-list'); if(!el) return;
+  el.innerHTML=NOTIFS.length?NOTIFS.map(function(n){
+    return '<div class="notif-item" onclick="handleNotif(\''+n.b+'\')">'
+      +'<div class="notif-dot" style="background:'+n.c+'"></div>'
+      +'<div><div class="notif-text">'+n.t+'</div><div class="notif-sub">'+n.sub+'</div><div class="notif-time">'+n.time+'</div></div></div>';
+  }).join(''):'<div style="padding:20px;text-align:center;font-size:11px;color:var(--ink4);">No notifications</div>';
+}
+function toggleNotif(){
+  notifOpen=!notifOpen;
+  var p=document.getElementById('notif-panel'); if(!p) return;
+  p.classList.toggle('open',notifOpen);
+  if(notifOpen){ buildNotifs(); document.getElementById('bell-badge').style.display='none'; }
+}
+function clearNotifs(){ NOTIFS=[]; buildNotifs(); document.getElementById('alert-badge').textContent='0'; }
+function handleNotif(b){ notifOpen=false; document.getElementById('notif-panel').classList.remove('open'); switchBuyer(b); var alEl=document.getElementById('sb-alert'); if(alEl) setView('alert',alEl); }
+document.addEventListener('click',function(e){ if(notifOpen&&!e.target.closest('#notif-panel')&&!e.target.closest('#bell-btn')){ notifOpen=false; var p=document.getElementById('notif-panel'); if(p) p.classList.remove('open'); }});
+
+/* ══ KEYBOARD ═════════════════════════════════════════════════════════ */
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='?'){ showKb(); return; }
+  if(e.key==='Escape'){ closeModal(); return; }
+  var bk={'1':'ins','2':'city','3':'media','4':'oem','5':'platform'};
+  if(bk[e.key]){ switchBuyer(bk[e.key]); return; }
+  var vk={'q':'profile','f':'fleet','c':'compare','a':'alert','s':'schedule','l':'saved'};
+  if(vk[e.key]){ var el=document.getElementById('sb-'+vk[e.key]); if(el) setView(vk[e.key],el); }
+});
+function showKb(){
+  openModal('<div class="modal-hdr"><div class="modal-title">Keyboard shortcuts</div><div class="modal-close" onclick="closeModal()">&times;</div></div>'
+    +'<div>'
+    +[['1','2','3','4','5','Switch buyer tab'],['Q','Profile query'],['F','Fleet overview'],['C','Scenario compare'],['A','Anomaly alerts'],['S','Scheduled queries'],['L','Saved queries'],['Esc','Close modal'],['?','This panel']].map(function(r){
+      if(r.length===3) return '<div class="kb-row"><div class="kb-keys"><span class="kb-key">'+r[0]+'</span><span style="color:var(--ink4);font-size:10px;font-family:var(--mono);"> – </span><span class="kb-key">'+r[1]+'</span></div><div class="kb-action">'+r[2]+'</div></div>';
+      return '<div class="kb-row"><div class="kb-keys"><span class="kb-key">'+r[0]+'</span></div><div class="kb-action">'+r[1]+'</div></div>';
+    }).join('')+'</div>');
+}
+
+/* ══ MODAL ════════════════════════════════════════════════════════════ */
+function openModal(content,wide){
+  document.getElementById('modal-wrap').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)closeModal()">'
+    +'<div class="modal-card" style="'+(wide?'width:600px;':'')+'">'+content+'</div></div>';
+}
+function closeModal(){ document.getElementById('modal-wrap').innerHTML=''; tourActive=false; document.getElementById('tour-overlay').style.display='none'; }
+
+/* ══ EXPORT MODAL ═════════════════════════════════════════════════════ */
+function showExport(){
+  var opts=[{icon:'📄',name:'PDF summary',desc:'Formatted report for stakeholders'},{icon:'💻',name:'JSON / API',desc:'Raw data for system integration'},{icon:'📊',name:'CSV export',desc:'Tabular data for Excel or BI tools'},{icon:'🔗',name:'Webhook push',desc:'Send directly to your endpoint'}];
+  openModal('<div class="modal-hdr"><div class="modal-title">Export query results</div><div class="modal-close" onclick="closeModal()">&times;</div></div>'
+    +'<div class="modal-body">'
+    +opts.map(function(o){ return '<div class="export-opt'+(S.exportFmt===o.name?' sel':'')+'" onclick="S.exportFmt=\''+o.name+'\';showExport();">'
+      +'<div class="export-icon">'+o.icon+'</div>'
+      +'<div><div class="export-name">'+o.name+'</div><div class="export-desc">'+o.desc+'</div></div>'
+      +(S.exportFmt===o.name?'<div style="margin-left:auto;color:var(--green);font-size:16px;">&#x2713;</div>':'')+'</div>'; }).join('')
+    +'<button class="btn prim" style="width:100%;margin-top:4px;" onclick="closeModal()">Confirm &mdash; '+S.exportFmt+'</button>'
+    +'</div>');
+}
+
+/* ══ VEHICLE DRILLDOWN ════════════════════════════════════════════════ */
+function showVehicle(id,name,score,sc){
+  var metrics=[{l:'Risk score',v:score+' / 100',c:sc,bar:score},{l:'Braking / 100km',v:'2.1',c:'var(--green)',bar:21},{l:'Speed compliance',v:'96%',c:'var(--green)',bar:96},{l:'Night driving',v:'4%',c:'var(--ink4)',bar:4},{l:'Brake pad remaining',v:'~3,000 km',c:'var(--amber)',bar:30},{l:'Near-miss events',v:'3 detected',c:'var(--red)',bar:30}];
+  openModal('<div class="modal-hdr"><div class="modal-title">Vehicle '+name+' &middot; Full profile</div><div class="modal-close" onclick="closeModal()">&times;</div></div>'
+    +'<div class="modal-body">'
+    +'<div class="modal-section-title">Performance metrics</div>'
+    +'<div class="vd-grid">'+metrics.map(function(m){ return '<div class="vd-metric"><div class="vd-metric-lbl">'+m.l+'</div><div class="vd-metric-val" style="color:'+m.c+'">'+m.v+'</div><div class="vd-bar"><div class="vd-bar-fill" style="width:'+m.bar+'%;background:'+m.c+'"></div></div></div>'; }).join('')+'</div>'
+    +'<div class="modal-section-title">Trip history &middot; last 30 days</div>'
+    +rr('Total trips','847','var(--ink)')+rr('Total distance','12,340 km','var(--ink)')+rr('Avg. trip duration','18 min','var(--ink3)')+rr('Peak hours','07:30–09:00 and 17:00–19:30','var(--ink3)')+rr('Most frequent route','Altona &rarr; HafenCity','var(--ink3)')
+    +'<div class="modal-section-title">Maintenance forecast</div>'
+    +rr('Brake pads','Replace within ~3,000 km','var(--amber)')+rr('Front tyres','Normal — ~8 months','var(--green)')+rr('Battery health','94% capacity','var(--green)')+rr('Next service','In 2,800 km','var(--ink3)')
+    +'<button class="btn prim" style="width:100%;margin-top:14px;" onclick="closeModal()">Close profile</button>'
+    +'</div>',true);
+}
+
+/* ══ TOUR ═════════════════════════════════════════════════════════════ */
+var TOUR=[
+  {title:'Welcome to AD360 Platform',desc:'This is the MOIA data marketplace. Four different buyers query the same vehicle data pool and get completely different outputs. Click Next to explore.'},
+  {title:'Switch buyer context',desc:'Each tab shows a different world — same underlying vehicles, completely different queries, results, and value created. Use keys 1–5 to switch.'},
+  {title:'Run a query',desc:'Configure parameters on the left, click Run query to see findings, data lineage, and a suggested action — all from real sensor data.'},
+  {title:'API mode',desc:'Every result has an API view. Click the API button to see the exact JSON response — a developer can integrate immediately with no extra documentation.'},
+  {title:'Platform Intelligence',desc:'The fifth tab shows what emerges when all four data streams combine — insights no single buyer could find alone, including the Reeperbahn convergence worth €8.2M.'}
+];
+function startTour(){ tourStep=0; tourActive=true; document.getElementById('tour-overlay').style.display='block'; renderTour(); }
+function renderTour(){
+  var ov=document.getElementById('tour-overlay'); if(!tourActive||tourStep>=TOUR.length){ closeTour(); return; }
+  var s=TOUR[tourStep];
+  ov.innerHTML='<div class="tour-tooltip" style="top:100px;left:50%;transform:translateX(-50%);">'
+    +'<div class="tour-step">Step '+(tourStep+1)+' / '+TOUR.length+'</div>'
+    +'<div class="tour-title">'+s.title+'</div>'
+    +'<div class="tour-desc">'+s.desc+'</div>'
+    +'<div class="tour-btns"><span class="tour-skip" onclick="closeTour()">Skip tour</span>'
+    +'<button class="tour-next" onclick="nextTour()">'+(tourStep===TOUR.length-1?'Done':'Next &rarr;')+'</button></div></div>';
+}
+function nextTour(){ tourStep++; renderTour(); }
+function closeTour(){ tourActive=false; document.getElementById('tour-overlay').style.display='none'; }
+
+/* ══ NAVIGATION ═══════════════════════════════════════════════════════ */
+function switchBuyer(b){
+  buyer=b; view='profile';
+  document.querySelectorAll('.tb-buyer').forEach(function(t){ t.classList.remove('active'); t.style.borderBottomColor='transparent'; });
+  var tab=document.getElementById('tab-'+b); if(!tab) return;
+  tab.classList.add('active'); tab.style.borderBottomColor=BC[b];
   document.querySelectorAll('.sb-item').forEach(function(i){ i.classList.remove('active'); });
-  document.getElementById('sb-profile').classList.add('active');
-  updateSidebarForBuyer(b);
-  renderMain();
+  var pr=document.getElementById('sb-profile'); if(pr) pr.classList.add('active');
+  updateSidebar(b); render();
 }
-
-function updateSidebarForBuyer(b) {
-  var labelMap = {
-    ins:{profile:'Vehicle profile',fleet:'Fleet risk overview'},
-    city:{profile:'Infrastructure query',fleet:'City-wide map'},
-    media:{profile:'Audience segment',fleet:'Coverage map'},
-    oem:{profile:'Component analysis',fleet:'Fleet benchmark'}
-  };
-  var lm = labelMap[b] || labelMap.ins;
-  document.getElementById('sb-profile-lbl').textContent = lm.profile;
-  document.getElementById('sb-fleet-lbl').textContent = lm.fleet;
-  var badgeColors = {ins:'var(--ins)',city:'var(--city)',media:'var(--media)',oem:'var(--amber)'};
-  var badge = document.getElementById('sb-active-badge');
-  badge.style.background = 'rgba(255,255,255,0.06)';
-  badge.style.color = badgeColors[b];
-  var filterUpdates = {
-    ins:{vehicle:'MO-4471',period:'90 days',cats:'4 selected'},
-    city:{vehicle:'All vehicles',period:'Last 24 hrs',cats:'2 topics'},
-    media:{vehicle:'Anonymous',period:'Last 30 days',cats:'1 segment'},
-    oem:{vehicle:'Gen-2 fleet',period:'6 months',cats:'3 metrics'}
-  };
-  var fu = filterUpdates[b];
-  document.getElementById('sf-vehicle').textContent = fu.vehicle;
-  document.getElementById('sf-period').textContent = fu.period;
-  document.getElementById('sf-cats').textContent = fu.cats;
-}
-
-function setSbItem(id, el) {
+function setView(v2,el){
+  view=v2;
   document.querySelectorAll('.sb-item').forEach(function(i){ i.classList.remove('active'); });
-  el.classList.add('active');
-  currentView = id;
-  renderMain();
+  if(el) el.classList.add('active');
+  render();
+}
+function updateSidebar(b){
+  var LBL={ins:{p:'Vehicle profile',f:'Portfolio overview',c:'Period compare'},city:{p:'Infrastructure query',f:'City-wide map',c:'Before & after'},media:{p:'Audience segment',f:'Coverage overview',c:'Segment compare'},oem:{p:'Component analysis',f:'Fleet benchmark',c:'Model compare'},platform:{p:'Cross-buyer insights',f:'Network overview',c:'Buyer compare'}};
+  var l=LBL[b]||LBL.ins;
+  var pe=document.getElementById('sb-profile-lbl'); if(pe) pe.textContent=l.p;
+  var fe=document.getElementById('sb-fleet-lbl'); if(fe) fe.textContent=l.f;
+  var ce=document.getElementById('sb-compare-lbl'); if(ce) ce.textContent=l.c;
+  var FIL={ins:{v:'MO-4471',p:'90 days',c:'4 selected'},city:{v:'All vehicles',p:'24 hrs',c:'2 topics'},media:{v:'Anonymous',p:'30 days',c:'1 segment'},oem:{v:'Gen-2 fleet',p:'6 months',c:'3 metrics'},platform:{v:'All buyers',p:'All time',c:'Cross-stream'}};
+  var f=FIL[b];
+  var sb=document.getElementById('sf-buyer'); if(sb){ sb.textContent=BN[b]; sb.style.color=BC[b]; }
+  var sv=document.getElementById('sf-vehicle'); if(sv) sv.textContent=f.v;
+  var sp=document.getElementById('sf-period'); if(sp) sp.textContent=f.p;
+  var sc=document.getElementById('sf-cats'); if(sc) sc.textContent=f.c;
 }
 
-function chips(items, selected, onclick, color) {
-  return items.map(function(item) {
-    var on = Array.isArray(selected) ? selected.includes(item) : selected===item;
-    var style = on ? 'color:'+color+';border-color:'+color+';background:rgba(255,255,255,0.04);' : '';
-    return '<div class="chip'+(on?' on':'')+'" style="'+style+'" onclick="'+onclick+'(\''+item.replace(/'/g,"\\'")+'\')">' + item + '</div>';
+/* ══ HELPERS ══════════════════════════════════════════════════════════ */
+function mc(lbl,val,delta){ return '<div class="mc"><div class="mc-lbl">'+lbl+'</div><div class="mc-val">'+val+'</div><div class="mc-delta">'+delta+'</div></div>'; }
+function chip(label,sel,fn,c){ var on=Array.isArray(sel)?sel.includes(label):sel===label; return '<div class="chip'+(on?' on':'')+'" style="'+(on?'background:var(--ink);border-color:var(--ink);color:var(--paper);':'')+'" onclick="'+fn+'(\''+label.replace(/'/g,"\\'")+'\')">'+label+'</div>'; }
+function chips(items,sel,fn,c){ return '<div class="chips">'+items.map(function(i){ return chip(i,sel,fn,c); }).join('')+'</div>'; }
+function qb(lbl,content,sub){ return '<div class="qb"><div class="qb-lbl">'+lbl+'</div>'+content+(sub?'<div class="qb-sub">'+sub+'</div>':'')+'</div>'; }
+function rr(l,v,c){ return '<div class="rr"><span class="rl">'+l+'</span><span class="rv" style="color:'+(c||'var(--ink)')+'">'+v+'</span></div>'; }
+function finding(n,bg,c,title,desc,tag,tbg,tc){ return '<div class="finding"><div class="fn" style="background:'+bg+';color:'+c+';">'+n+'</div><div class="fb"><div class="ft">'+title+'</div><div class="fd">'+desc+'</div><span class="ftag" style="background:'+tbg+';color:'+tc+';">'+tag+'</span></div></div>'; }
+function sbox(text,c){ return '<div class="sbox" style="border-color:'+c+';background:'+c.replace('var(--','').replace(')','')+'_bg;background:rgba(26,26,24,0.03);"><div class="sb-t" style="color:'+c+'">Suggested action</div><div class="sb-d" style="color:'+c+'">'+text+'</div></div>'; }
+function panelWrap(h){ return '<div class="panel">'+h+'</div>'; }
+function apiBtn(){ return '<div class="btn'+(apiMode?' gold':'')+'" onclick="toggleApi()" style="cursor:pointer;">'+(apiMode?'Hide API':'Show API')+'</div>'; }
+function toggleApi(){ apiMode=!apiMode; render(); }
+function lineage(rows){ return '<div class="lineage"><div class="lin-hdr">Data lineage &middot; Source verification</div>'+rows.map(function(r){ var cf=r.conf>90?'var(--green)':r.conf>70?'var(--amber)':'var(--red)'; return '<div class="lin-row"><span class="lc" style="color:var(--blue)">'+r.sensor+'</span><span class="lc" style="color:var(--ink3)">'+r.vehicle+'</span><span class="lc" style="color:var(--ink4)">'+r.time+'</span><span class="lc" style="color:'+cf+'">'+r.conf+'%</span><span class="lc">'+r.val+'</span></div>'; }).join('')+'</div>'; }
+function apiJson(data){ var s=JSON.stringify(data,null,2); s=s.replace(/"([^"]+)":/g,'<span class="ak">"$1"</span>:'); s=s.replace(/: "([^"]+)"/g,': <span class="as">"$1"</span>'); s=s.replace(/: (\d+\.?\d*)/g,': <span class="an">$1</span>'); s=s.replace(/: (true|false|null)/g,': <span class="ab">$1</span>'); return '<div class="api-view"><div class="api-code">'+s+'</div></div>'; }
+
+/* ══ STATE SETTERS ════════════════════════════════════════════════════ */
+function setInsPeriod(v){ S.ins.period=v; var e=document.getElementById('sf-period'); if(e) e.textContent=v; render(); }
+function toggleInsCat(v){ var i=S.ins.cats.indexOf(v); if(i>-1) S.ins.cats.splice(i,1); else S.ins.cats.push(v); var e=document.getElementById('sf-cats'); if(e) e.textContent=S.ins.cats.length+' selected'; render(); }
+function setInsBench(v){ S.ins.bench=v; render(); }
+function delRule(i){ S.ins.rules.splice(i,1); render(); }
+function addRule(){ S.ins.rules.push({f:'route_risk_index',op:'>',v:'60'}); render(); }
+function toggleCityTopic(v){ var i=S.city.topics.indexOf(v); if(i>-1) S.city.topics.splice(i,1); else S.city.topics.push(v); render(); }
+function setCityArea(v){ S.city.area=v; render(); }
+function setCityWin(v){ S.city.win=v; render(); }
+function setMediaSeg(v){ S.media.seg=v; render(); }
+function setMediaDist(v){ S.media.dist=v; render(); }
+function setMediaWin(v){ S.media.win=v; render(); }
+function setOemModel(v){ S.oem.model=v; render(); }
+function setOemMetric(v){ S.oem.metric=v; render(); }
+function setOemGroup(v){ S.oem.group=v; render(); }
+function setOemPeriod(v){ S.oem.period=v; render(); }
+function runQuery(){ queried[buyer]=true; render(); if(buyer==='city') setTimeout(initMap,160); }
+
+/* ══ INSURANCE ════════════════════════════════════════════════════════ */
+function renderIns(){
+  var hB=S.ins.cats.includes('Braking behaviour'),hS=S.ins.cats.includes('Speed patterns'),hN=S.ins.cats.includes('Near-miss events'),hW=S.ins.cats.includes('Vehicle wear'),hR=S.ins.cats.includes('Route risk index'),hNg=S.ins.cats.includes('Night driving');
+  var score=Math.round(28+(hB?0:14)+(hS?0:8)+(hN?19:0)+(hR?5:0)+(hNg?3:0));
+  var sc=score<35?'var(--green)':score<55?'var(--amber)':'var(--red)';
+  var sl=score<35?'Low risk':score<55?'Moderate':'High risk';
+  var rules=S.ins.rules.map(function(r,i){
+    return '<div class="rule"><span class="rule-field">'+r.f+'</span><span class="rule-op"> '+r.op+' </span><span class="rule-val">'+r.v+'</span><span class="rule-del" onclick="delRule('+i+')">&times;</span></div>'+(i<S.ins.rules.length-1?'<span class="rule-conn">AND</span>':'');
   }).join('');
+  var finds='';
+  if(queried.ins){
+    finds+=finding('1','var(--green-bg)','var(--green)','Safe braking — 55% below fleet average','2.1 hard braking events per 100 km. No emergency stops detected. Following distance consistently above 3 seconds.','Premium reduction candidate','var(--green-bg)','var(--green)');
+    if(hS) finds+=finding('2','var(--green-bg)','var(--green)','96% of trips within speed limit','94% of mileage between 07:00–20:00. Night driving only 4%. Low-risk hour distribution significantly below average.','Below avg. accident window','var(--green-bg)','var(--green)');
+    if(hW) finds+=finding('3','var(--amber-bg)','var(--amber)','Brake pad wear approaching threshold','Sensor model predicts replacement within ~3,000 km. Creates liability risk if unaddressed before next service.','Maintenance action needed','var(--amber-bg)','var(--amber)');
+    if(hN) finds+=finding('4','var(--red-bg)','var(--red)','3 near-miss events detected — risk flag','Locations: Reeperbahn, A7 merge, Hauptbahnhof. Near-miss events are the strongest predictor of future claims (+340% correlation).','Premium adjustment +8–12%','var(--red-bg)','var(--red)');
+    if(hR) finds+=finding('5','var(--blue-bg)','var(--blue)','Route risk index: below average','Predominantly motorway (38%) and main arterials (51%). Fewer high-pedestrian-density zones than comparable profiles.','Favourable routing profile','var(--blue-bg)','var(--blue)');
+    if(hNg) finds+=finding('6','var(--blue-bg)','var(--blue)','Night driving within normal range','4% of total distance between 22:00–05:00. Below fleet average of 8%. Lower accident-risk hour exposure.','Low night-risk profile','var(--blue-bg)','var(--blue)');
+    if(!hN) finds+=finding('?','#F5F2EE','var(--ink4)','Near-miss data not included in query','Strongest single predictor of future claims (+340% correlation with claim incidence). Requires separate user consent.','Optional — requires consent','#F5F2EE','var(--ink4)');
+  } else {
+    finds='<div class="empty-state"><div class="empty-icon">&#x1F4CB;</div><div class="empty-text">Configure your query on the left,<br>then click <strong>Run query</strong> to see<br>sensor-based findings and lineage.</div></div>';
+  }
+  var suggest=score<35?'Qualifies for 12% telematics discount. Automated offer available via API. No renewal concerns.':score<55?'Monitor near-miss trend over 30 days before renewal. Consider personalised safety coaching offer.':'Recommend +10% premium adjustment. Mandatory safety coaching. Flag for manual underwriter review at renewal.';
+  var lin=queried.ins&&!apiMode?lineage([{sensor:'Brake sensor',vehicle:'MO-4471',time:'Today 08:14:22',conf:97,val:'2.1 hard events / 100 km'},{sensor:'GPS + speed',vehicle:'MO-4471',time:'Today 08:14:22',conf:99,val:'54 km/h avg &middot; 96% compliant'},{sensor:'Tyre pressure',vehicle:'MO-4471',time:'Today 08:13:58',conf:94,val:'2.4 bar front &middot; wear 78%'},{sensor:'Accelerometer',vehicle:'MO-4471',time:'Today 08:14:01',conf:91,val:'Max lateral 0.31g &middot; normal range'}]):'';
+  var apiOut=apiMode&&queried.ins?apiJson({status:'ok',query_id:'q_ins_'+Date.now(),vehicle:S.ins.vehicle,period:S.ins.period,risk:{score:score,label:sl,percentile_fleet:78},categories:S.ins.cats,findings:{hard_braking_per_100km:2.1,fleet_avg:4.7,speed_compliance_pct:96,night_pct:4,near_miss_events:hN?3:null,brake_pad_km:hW?3000:null},suggested_action:score<35?'telematics_discount_12pct':score<55?'monitor_30d':'premium_increase_10pct',consent_verified:true}):'';
+  return panelWrap(
+    '<div class="ph"><div class="ph-eye">Insurance &middot; Vehicle risk profile<div class="ph-rule"></div></div>'
+    +'<div class="ph-title">Driving behaviour analysis &middot; '+S.ins.vehicle+'</div>'
+    +'<div class="ph-desc">Full sensor-based risk profile. Price premiums accurately, flag maintenance risk early, and offer personalised safety programmes — based on real driving behaviour, not statistical averages.</div>'
+    +'<div class="ph-actions">'+apiBtn()+'<button class="btn" onclick="showExport()">Export</button><button class="btn">API docs</button>'+(queried.ins?'<button class="btn prim" onclick="runQuery()">Refresh</button>':'<button class="btn prim" onclick="runQuery()">Run query</button>')+'</div></div>'
+    +'<div class="mstrip" style="grid-template-columns:repeat(5,1fr);">'
+    +mc('Risk score','<span style="color:'+sc+'">'+score+' / 100</span>',sl)
+    +mc('Hard braking / 100km',hB?'<span style="color:var(--green)">2.1</span>':'<span style="color:var(--ink4)">—</span>','Fleet avg: 4.7')
+    +mc('Speed compliance',hS?'<span style="color:var(--green)">96%</span>':'<span style="color:var(--ink4)">—</span>','Of all trips')
+    +mc('Near-miss events',hN?'<span style="color:var(--red)">3 detected</span>':'<span style="color:var(--ink4)">Not queried</span>','90-day window')
+    +mc('Maintenance flags',hW?'<span style="color:var(--amber)">2 items</span>':'<span style="color:var(--ink4)">Not queried</span>','Brake &middot; tyre front')
+    +'</div>'
+    +'<div class="bgrid" style="grid-template-columns:1fr 1fr;">'
+    +'<div class="bcol"><div class="col-title">Query builder</div>'
+    +qb('Vehicle ID','<input class="inp" value="'+S.ins.vehicle+'" onchange="S.ins.vehicle=this.value;var e=document.getElementById(\'sf-vehicle\');if(e)e.textContent=this.value;">')
+    +qb('Time period',chips(['30 days','90 days','6 months','1 year'],S.ins.period,'setInsPeriod','var(--ins)'))
+    +qb('Data categories',chips(['Braking behaviour','Speed patterns','Time of day','Vehicle wear','Near-miss events','Route risk index','Night driving'],S.ins.cats,'toggleInsCat','var(--ins)'),'Each category requires separate user consent — logged per GDPR Art.6(1)(a)')
+    +qb('Benchmark against',chips(['Full MOIA fleet','Same vehicle class','Same district','My portfolio'],S.ins.bench,'setInsBench','var(--ins)'))
+    +'<div class="col-title" style="margin-top:14px;">Custom filter rules</div>'
+    +rules+'<div class="rule-add" onclick="addRule()">+ Add condition</div>'
+    +(queried.ins?sbox(suggest,sc):'')
+    +'</div>'
+    +'<div class="bcol"><div class="col-title">Findings &middot; '+S.ins.period+'</div>'
+    +finds+apiOut+lin+'</div></div>'
+    +'<div class="compare-bar">'
+    +'<div class="cb"><div class="cb-lbl">Query A</div><div class="cb-val">'+S.ins.vehicle+' &middot; '+S.ins.period+' &middot; '+S.ins.cats.length+' categories</div></div>'
+    +'<div class="cb"><div class="cb-lbl">Query B &middot; Compare period</div><span class="cb-add" onclick="setView(\'compare\',document.getElementById(\'sb-compare\'))">+ Add second vehicle or time period &rarr;</span></div>'
+    +'</div>'
+  );
 }
 
-/* ══════════════════════════════════════════════
-   INSURANCE PANEL
-══════════════════════════════════════════════ */
-function renderIns() {
-  var hasBreaking = insState.cats.includes('Braking behaviour');
-  var hasSpeed = insState.cats.includes('Speed patterns');
-  var hasNear = insState.cats.includes('Near-miss events');
-  var hasWear = insState.cats.includes('Vehicle wear');
-  var hasRoute = insState.cats.includes('Route risk index');
-  var riskScore = Math.round(28 + (hasBreaking?0:14) + (hasSpeed?0:8) + (hasNear?19:0) + (hasRoute?5:0));
-  var riskLabel = riskScore<35 ? 'Low risk' : riskScore<55 ? 'Moderate risk' : 'High risk';
-  var riskColor = riskScore<35 ? 'var(--green)' : riskScore<55 ? 'var(--amber)' : 'var(--red)';
-
-  var findings = '';
-  findings += findingHTML('1','rgba(29,158,117,0.15)','var(--green)',
-    'Safe braking pattern',
-    '2.1 hard braking events per 100 km — 55% below fleet average. No emergency stops in the period.',
-    'Premium reduction candidate','rgba(29,158,117,0.15)','var(--green)');
-  if(hasSpeed) findings += findingHTML('2','rgba(29,158,117,0.15)','var(--green)',
-    '96% of trips within speed limit',
-    '94% of distance driven between 07:00–20:00. Night driving only 4% of total mileage.',
-    'Low accident-window exposure','rgba(29,158,117,0.15)','var(--green)');
-  if(hasWear) findings += findingHTML('3','rgba(186,117,23,0.15)','var(--amber)',
-    'Brake pad wear approaching threshold',
-    'Sensor data predicts replacement needed within ~3,000 km. Unaddressed, this creates liability exposure.',
-    'Service recommendation','rgba(186,117,23,0.15)','var(--amber)');
-  if(hasNear) findings += findingHTML('4','rgba(226,75,74,0.15)','var(--red)',
-    '3 near-miss events detected',
-    'Locations: Reeperbahn, A7 merge, Hauptbahnhof. Near-miss events are the strongest predictor of future claims.',
-    '+8–12% premium adjustment recommended','rgba(226,75,74,0.15)','var(--red)');
-  if(!hasNear) findings += findingHTML('4','rgba(255,255,255,0.05)','var(--dim)',
-    'Near-miss data not included',
-    'Add this category to get a complete risk picture. Requires separate user consent — available on request.',
-    'Optional · consent required','rgba(255,255,255,0.05)','var(--dim)');
-  if(hasRoute) findings += findingHTML('5','rgba(127,119,221,0.15)','var(--purple)',
-    'Route risk index: below average',
-    'This vehicle predominantly uses low-risk routes (motorway 38%, main arterials 51%). Fewer high-pedestrian zones than average.',
-    'Favourable routing profile','rgba(127,119,221,0.15)','var(--purple)');
-
-  var suggestText = riskScore<35
-    ? 'Qualifies for 12% telematics discount. Automated offer available via AD360 API. No claims history concerns.'
-    : riskScore<55
-    ? 'Consider telematics discount offer. Monitor near-miss trend over next 30 days before renewal.'
-    : 'Recommend +10% premium adjustment. Offer safety coaching programme. Flag for manual review at renewal.';
-
-  return '<div class="buyer-panel">'
-    + '<div class="bp-header">'
-    + '<div class="bp-header-left">'
-    + '<div class="bp-eyebrow">Insurance · Vehicle risk profile</div>'
-    + '<div class="bp-title">Driving behaviour analysis · Vehicle MO-4471</div>'
-    + '<div class="bp-desc">Full sensor-based risk profile for a single vehicle. Use this to price premiums accurately, flag maintenance risk, and offer personalised safety programmes.</div>'
-    + '</div>'
-    + '<div class="bp-header-right">'
-    + '<button class="hbtn">Export PDF</button>'
-    + '<button class="hbtn">API access</button>'
-    + (queried.ins ? '<button class="hbtn primary" onclick="runQuery()">Refresh</button>' : '<button class="hbtn primary" onclick="runQuery()">Run query</button>')
-    + '</div></div>'
-
-    + '<div class="metric-strip" style="grid-template-columns:repeat(4,1fr);">'
-    + msCell('Risk score', '<span style="color:'+riskColor+'">'+riskScore+' / 100</span>', riskLabel)
-    + msCell('Hard braking / 100km', hasBreaking?'<span style="color:var(--green)">2.1</span>':'<span style="color:var(--dim)">—</span>', 'Fleet avg: 4.7')
-    + msCell('Speed compliance', hasSpeed?'<span style="color:var(--green)">96%</span>':'<span style="color:var(--dim)">—</span>', 'Of all trips')
-    + msCell('Maintenance flags', hasWear?'<span style="color:var(--amber)">2 items</span>':'<span style="color:var(--dim)">Not queried</span>', 'Brake pads · tyre front')
-    + '</div>'
-
-    + '<div class="content-area" style="grid-template-columns:1fr 1fr;">'
-
-    + '<div class="c-panel">'
-    + '<div class="panel-hdr">Query builder</div>'
-    + qblock('Vehicle ID', '<input type="text" value="MO-4471" style="width:100%;font-family:DM Mono,monospace;font-size:11px;background:rgba(255,255,255,0.04);border:1px solid var(--border2);padding:6px 10px;color:var(--text);border-radius:2px;" onchange="updateSfVehicle(this.value)">')
-    + qblock('Time period', '<div class="chips">' + chips(['30 days','90 days','6 months','1 year'], insState.period, 'setInsPeriod', 'var(--ins)') + '</div>')
-    + qblock('Data categories <span style="color:var(--dim);font-size:10px;margin-left:4px;">Each requires user consent</span>', '<div class="chips">' + chips(['Braking behaviour','Speed patterns','Time of day','Vehicle wear','Near-miss events','Route risk index','Night driving'], insState.cats, 'toggleInsCat', 'var(--ins)') + '</div>')
-    + qblock('Benchmark against', '<div class="chips">' + chips(['Full MOIA fleet','Same vehicle class','Same city district','My portfolio'], insState.benchmark, 'setInsBenchmark', 'var(--ins)') + '</div>')
-    + '<div class="suggest" style="border-color:'+riskColor+';background:'+riskColor.replace('var(','').replace(')','')+'1a;">'
-    + '<div class="suggest-title" style="color:'+riskColor+';">Suggested action</div>'
-    + '<div class="suggest-text" style="color:'+riskColor+';">' + suggestText + '</div>'
-    + '</div>'
-    + '</div>'
-
-    + '<div class="c-panel">'
-    + '<div class="panel-hdr">Key findings · ' + insState.period + '</div>'
-    + (queried.ins ? findings : '<div style="color:var(--dim);font-size:12px;padding:32px 0;text-align:center;line-height:1.7;">Configure your query and click <strong style="color:var(--mid);">Run query</strong><br>to see sensor-based findings.</div>')
-    + '</div>'
-
-    + '</div>'
-
-    + '<div class="compare-bar">'
-    + '<div class="cb-side"><div class="cb-label">Query A (current)</div><div style="display:flex;align-items:center;gap:8px;margin-top:3px;"><div style="width:3px;height:3px;border-radius:50%;background:var(--ins);"></div><span class="cb-val">MO-4471 · ' + insState.period + ' · ' + insState.cats.length + ' categories</span></div></div>'
-    + '<div class="cb-side"><div class="cb-label">Query B · compare</div><div style="margin-top:3px;"><span class="cb-add">+ Add a second vehicle or time period to compare side-by-side</span></div></div>'
-    + '</div>'
-    + '</div>';
+/* ══ CITY ═════════════════════════════════════════════════════════════ */
+function renderCity(){
+  var hR=S.city.topics.includes('Road damage'),hL=S.city.topics.includes('Traffic light faults'),hI=S.city.topics.includes('Ice & black ice'),hP=S.city.topics.includes('Parking'),hPot=S.city.topics.includes('Potholes');
+  var total=(hR?14:0)+(hL?3:0)+(hI?2:0)+(hP?1:0)+(hPot?8:0);
+  var actions=[];
+  if(hL) actions.push('Dispatch technician to 2 intersections — not yet in city fault system');
+  if(hI) actions.push('Alert winter road service — Elbbruecken detected 43 min ahead of public report');
+  if(hR||hPot) actions.push('Schedule inspection — 3 priority locations ranked by sensor confidence');
+  var apiOut=apiMode&&queried.city?apiJson({status:'ok',area:S.city.area,window:S.city.win,vehicles_queried:vVal,total_findings:total,detection_lead_minutes:43,road_damage:hR?{count:14,top:'Reeperbahn km 0.4',confidence:0.91}:null,traffic_lights:hL?{faults:3,unresolved:2}:null,ice:hI?{zones:2,lead_time:'43 min'}:null,recommended_actions:actions}):'';
+  var lin=queried.city&&hR&&!apiMode?lineage([{sensor:'Suspension / road',vehicle:'MO-3821',time:'Today 07:42:11',conf:91,val:'Pothole depth est. 4cm &middot; Reeperbahn km 0.4'},{sensor:'Camera + AI vision',vehicle:'MO-5104',time:'Today 06:58:33',conf:88,val:'Surface crack &middot; B75 km 14.3'},{sensor:'Suspension / road',vehicle:'MO-2241',time:'Yesterday 22:14',conf:94,val:'Severe damage &middot; Billstedter Hauptstr. 44'}]):'';
+  return panelWrap(
+    '<div class="ph"><div class="ph-eye">City authority &middot; Infrastructure intelligence<div class="ph-rule"></div></div>'
+    +'<div class="ph-title">What have 3,200 vehicles detected that your sensors have not yet?</div>'
+    +'<div class="ph-desc">MOIA vehicles form a distributed sensor network across Hamburg. Road damage, traffic light failures, icy roads, parking availability — detected before any citizen calls it in.</div>'
+    +'<div class="ph-actions">'+apiBtn()+'<button class="btn" onclick="showExport()">Export to GIS</button><button class="btn" onclick="setView(\'schedule\',document.getElementById(\'sb-schedule\'))">Set alert</button>'+(queried.city?'<button class="btn prim" onclick="runQuery()">Refresh map</button>':'<button class="btn prim" onclick="runQuery()">Query network</button>')+'</div></div>'
+    +'<div class="mstrip" style="grid-template-columns:repeat(4,1fr);">'
+    +mc('Vehicles queried',vVal.toLocaleString(),S.city.area)
+    +mc('Findings today',queried.city?'<span style="color:var(--amber)">'+total+'</span>':'—','Not yet in city systems')
+    +mc('Detection lead time',queried.city?'<span style="color:var(--green)">43 min</span>':'—','Before first public report')
+    +mc('Recommended actions',queried.city&&actions.length?'<span style="color:var(--amber)">'+actions.length+'</span>':queried.city?'<span style="color:var(--green)">None</span>':'—','Based on selected topics')
+    +'</div>'
+    +'<div class="bgrid" style="grid-template-columns:260px 1fr;">'
+    +'<div class="bcol"><div class="col-title">Query builder</div>'
+    +qb('What to detect',chips(['Road damage','Traffic light faults','Ice & black ice','Parking','Potholes'],S.city.topics,'toggleCityTopic','var(--city)'))
+    +qb('City area',chips(['All Hamburg','City centre','Harbour & HafenCity','Altona','Outer districts'],S.city.area,'setCityArea','var(--city)'))
+    +qb('Time window',chips(['Last 1 hour','Last 24 hours','Last 7 days'],S.city.win,'setCityWin','var(--city)'))
+    +(queried.city&&actions.length?'<div class="sbox" style="border-color:var(--amber);background:var(--amber-bg);"><div class="sb-t" style="color:var(--amber)">Recommended actions</div><div class="sb-d" style="color:var(--amber)">'+actions.join('<br>')+'</div></div>':'')
+    +(apiOut||lin?apiOut+lin:'')+'</div>'
+    +'<div class="bcol" style="padding:0;">'
+    +(queried.city
+      ?'<div class="map-wrap"><div id="city-map"></div>'
+        +(hL?'<div class="map-badge" style="top:12px;left:12px;border-color:var(--red);color:var(--red);">2 traffic light faults</div>':'')
+        +(hI?'<div class="map-badge" style="bottom:70px;right:12px;border-color:var(--blue);color:var(--blue);">Ice &middot; Elbbruecken</div>':'')
+        +'<div class="map-legend">'
+        +(hR||hPot?'<div class="ml-row"><div class="ml-dot" style="background:var(--amber)"></div>Road damage / potholes</div>':'')
+        +(hL?'<div class="ml-row"><div class="ml-dot" style="background:var(--red)"></div>Traffic light fault</div>':'')
+        +(hI?'<div class="ml-row"><div class="ml-dot" style="background:var(--blue)"></div>Ice detected</div>':'')
+        +(hP?'<div class="ml-row"><div class="ml-dot" style="background:var(--green)"></div>Free parking</div>':'')
+        +'</div></div>'
+      :'<div class="empty-state"><div class="empty-icon">&#x1F5FA;</div><div class="empty-text">Select detection topics and click<br><strong>Query network</strong> to see findings<br>plotted live on the Hamburg map.</div></div>')
+    +'</div></div>'
+    +'<div class="compare-bar"><div class="cb"><div class="cb-lbl">Current query</div><div class="cb-val">'+S.city.topics.join(' + ')+' &middot; '+S.city.win+'</div></div>'
+    +'<div class="cb"><div class="cb-lbl">Schedule alert</div><span class="cb-add" onclick="setView(\'schedule\',document.getElementById(\'sb-schedule\'))">+ Auto-alert when findings exceed threshold &rarr;</span></div></div>'
+  );
 }
 
-/* ══════════════════════════════════════════════
-   CITY PANEL
-══════════════════════════════════════════════ */
-function renderCity() {
-  var hasRoad = cityState.topics.includes('Road damage');
-  var hasLight = cityState.topics.includes('Traffic light faults');
-  var hasIce = cityState.topics.includes('Ice & black ice');
-  var hasPark = cityState.topics.includes('Parking availability');
-  var hasFlood = cityState.topics.includes('Flood risk zones');
-  var totalFindings = (hasRoad?14:0)+(hasLight?3:0)+(hasIce?2:0)+(hasPark?1:0)+(hasFlood?1:0);
-
-  var actionItems = [];
-  if(hasLight) actionItems.push('Dispatch technician to 2 intersections');
-  if(hasIce) actionItems.push('Alert winter road service · Elbbrücken zone');
-  if(hasRoad) actionItems.push('Schedule repair inspection · 3 priority locations');
-  if(hasPark) actionItems.push('Update parking guidance displays');
-
-  return '<div class="buyer-panel">'
-    + '<div class="bp-header">'
-    + '<div class="bp-header-left">'
-    + '<div class="bp-eyebrow">City authority · Infrastructure intelligence</div>'
-    + '<div class="bp-title">What have 3,200 vehicles detected that your sensors have not?</div>'
-    + '<div class="bp-desc">MOIA vehicles act as a distributed sensor network across Hamburg. Query what they have detected — road damage, traffic light faults, icy roads — before any citizen calls it in.</div>'
-    + '</div>'
-    + '<div class="bp-header-right">'
-    + '<button class="hbtn">Export to GIS</button>'
-    + (queried.city ? '<button class="hbtn primary" onclick="runQuery()">Refresh map</button>' : '<button class="hbtn primary" onclick="runQuery()">Query network</button>')
-    + '</div></div>'
-
-    + '<div class="metric-strip" style="grid-template-columns:repeat(4,1fr);">'
-    + msCell('Vehicles queried', '3,241', cityState.area)
-    + msCell('Findings', queried.city ? '<span style="color:var(--amber)">'+totalFindings+'</span>' : '—', 'Not yet reported via hotline')
-    + msCell('Avg. detection lead', queried.city ? '<span style="color:var(--green)">43 min</span>' : '—', 'Before first citizen call')
-    + msCell('Recommended actions', queried.city && actionItems.length>0 ? '<span style="color:var(--amber)">'+actionItems.length+'</span>' : queried.city ? '<span style="color:var(--green)">None</span>' : '—', 'Based on selected topics')
-    + '</div>'
-
-    + '<div class="content-area" style="grid-template-columns:260px 1fr;">'
-
-    + '<div class="c-panel">'
-    + '<div class="panel-hdr">Query builder</div>'
-    + qblock('What to detect', '<div class="chips">' + chips(['Road damage','Traffic light faults','Ice & black ice','Parking availability','Flood risk zones'], cityState.topics, 'toggleCityTopic', 'var(--city)') + '</div>')
-    + qblock('City area', '<div class="chips">' + chips(['All Hamburg','City centre','Harbour & HafenCity','Altona','Outer districts'], cityState.area, 'setCityArea', 'var(--city)') + '</div>')
-    + qblock('Time window', '<div class="chips">' + chips(['Last 1 hour','Last 24 hours','Last 7 days'], cityState.window, 'setCityWindow', 'var(--city)') + '</div>')
-    + (queried.city && actionItems.length > 0
-      ? '<div class="suggest" style="border-color:var(--amber);background:rgba(186,117,23,0.07);">'
-        + '<div class="suggest-title" style="color:var(--amber);">Recommended actions</div>'
-        + '<div class="suggest-text" style="color:var(--amber);">' + actionItems.join(' · ') + '</div>'
-        + '</div>'
-      : '')
-    + '</div>'
-
-    + '<div class="c-panel" style="padding:0;" id="city-map-container">'
-    + (queried.city
-      ? '<div class="map-wrap" style="height:100%;position:relative;"><div id="city-map"></div>'
-        + (hasLight ? '<div class="map-overlay-badge" style="top:12px;left:12px;border-color:var(--red);color:var(--red);">2 traffic light faults</div>' : '')
-        + (hasIce ? '<div class="map-overlay-badge" style="bottom:60px;right:12px;border-color:var(--cyan);color:var(--cyan);">Ice detected · Elbbrücken</div>' : '')
-        + '</div>'
-      : '<div style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;padding:40px;">'
-        + '<div style="font-size:12px;color:var(--dim);text-align:center;line-height:1.7;">Select detection topics and click<br><strong style="color:var(--mid);">Query network</strong> to see findings<br>plotted on the Hamburg map.</div>'
-        + '</div>')
-    + '</div>'
-    + '</div>'
-
-    + '<div class="compare-bar">'
-    + '<div class="cb-side"><div class="cb-label">Query (current)</div><div style="display:flex;align-items:center;gap:8px;margin-top:3px;"><div style="width:3px;height:3px;border-radius:50%;background:var(--city);"></div><span class="cb-val">' + cityState.topics.join(' + ') + ' · ' + cityState.window + '</span></div></div>'
-    + '<div class="cb-side"><div class="cb-label">Schedule alert</div><div style="margin-top:3px;"><span class="cb-add">+ Set up automatic push alert when new findings exceed threshold</span></div></div>'
-    + '</div>'
-    + '</div>';
+/* ══ MEDIA ════════════════════════════════════════════════════════════ */
+function renderMedia(){
+  var SEGS={'Gym & fitness':{r:14800,i:82,peak:'06:30–08:00 and 17:30–19:30',why:'pass fitness studios regularly without stopping'},
+    'Premium dining':{r:9200,i:74,peak:'19:00–22:00 weekends',why:'drive past premium restaurants Friday–Saturday evenings'},
+    'Airport travellers':{r:6400,i:91,peak:'05:00–08:00 and 17:00–20:00',why:'make regular airport runs — frequent-travel demographic'},
+    'Families & schools':{r:18400,i:68,peak:'07:30–08:30 and 14:30–15:30',why:'complete school runs in the target district'},
+    'Late-night economy':{r:7100,i:77,peak:'23:00–02:00 Fri–Sat',why:'travel in late-night zones regularly'},
+    'Shopping centres':{r:22600,i:71,peak:'11:00–14:00 weekends',why:'pass or arrive at major retail on weekends'}};
+  var sd=SEGS[S.media.seg]||SEGS['Gym & fitness'];
+  var wm={'Last 7 days':0.28,'Last 30 days':1,'Last 90 days':2.6}[S.media.win]||1;
+  var reach=Math.round(sd.r*wm),inVeh=Math.round(reach*0.34),push=Math.round(reach*0.19),uplift=Math.round(sd.i*0.38);
+  var apiOut=apiMode&&queried.media?apiJson({status:'ok',segment:S.media.seg,district:S.media.dist,window:S.media.win,audience:{size:reach,purchase_intent_score:sd.i,peak_window:sd.peak,in_vehicle_reach:inVeh,push_opt_in:push,conversion_uplift_pct:uplift},privacy:{anonymised:true,personal_data_shared:false,gdpr_compliant:true}}):'';
+  return panelWrap(
+    '<div class="ph"><div class="ph-eye">Media &amp; advertising &middot; Audience intelligence<div class="ph-rule"></div></div>'
+    +'<div class="ph-title">Real-world audience segments. Not cookies — actual movement behaviour.</div>'
+    +'<div class="ph-desc">Anonymised segments built from where people physically go in Hamburg. Target the gym-curious, the frequent flyer, the Saturday night diner. All opt-in, GDPR-compliant, no personal identity shared.</div>'
+    +'<div class="ph-actions">'+apiBtn()+'<button class="btn" onclick="showExport()">Export segment</button><button class="btn">Connect DSP</button>'+(queried.media?'<button class="btn prim" onclick="runQuery()">Rebuild</button>':'<button class="btn prim" onclick="runQuery()">Build segment</button>')+'</div></div>'
+    +'<div class="mstrip" style="grid-template-columns:repeat(5,1fr);">'
+    +mc('Audience size',queried.media?'<span style="color:var(--media)">'+reach.toLocaleString()+'</span>':'—',S.media.win+' &middot; '+S.media.dist)
+    +mc('Purchase intent',queried.media?'<span style="color:'+(sd.i>80?'var(--green)':'var(--amber)')+'">'+sd.i+' / 100</span>':'—','Movement frequency model')
+    +mc('Peak window',queried.media?'<span style="color:var(--ink3)">'+sd.peak.split(' and ')[0]+'</span>':'—','Highest exposure')
+    +mc('In-vehicle reach',queried.media?'<span style="color:var(--media)">'+inVeh.toLocaleString()+'</span>':'—','Screen inventory')
+    +mc('vs. display CPM',queried.media?'<span style="color:var(--green)">+'+uplift+'% conversion</span>':'—','Expected uplift')
+    +'</div>'
+    +'<div class="bgrid" style="grid-template-columns:1fr 1fr;">'
+    +'<div class="bcol"><div class="col-title">Segment builder</div>'
+    +qb('Audience interest',chips(['Gym & fitness','Premium dining','Airport travellers','Families & schools','Late-night economy','Shopping centres'],S.media.seg,'setMediaSeg','var(--media)'),'Based on physical proximity — no personal identity shared')
+    +qb('Target district',chips(['City centre','Altona + Eimsbüttel','Barmbek + Winterhude','HafenCity','All Hamburg'],S.media.dist,'setMediaDist','var(--media)'))
+    +qb('Observation window',chips(['Last 7 days','Last 30 days','Last 90 days'],S.media.win,'setMediaWin','var(--media)'))
+    +(queried.media?'<div class="sbox" style="border-color:var(--media);background:var(--media-bg);"><div class="sb-t" style="color:var(--media)">Suggested campaign</div><div class="sb-d" style="color:var(--media)">Target '+inVeh.toLocaleString()+' people via in-vehicle screens during '+sd.peak+' in '+S.media.dist+'. Expected +'+uplift+'% conversion vs. display.</div></div>':'')
+    +(apiOut?apiOut:'')+'</div>'
+    +'<div class="bcol">'
+    +(queried.media
+      ?'<div class="col-title">Segment intelligence</div>'
+       +'<div style="border:1px solid var(--media-bg);border-left:3px solid var(--media);padding:12px;margin-bottom:12px;background:var(--media-bg);">'
+       +'<div class="ft" style="margin-bottom:5px;font-size:13px;">Why this audience converts</div>'
+       +'<div class="fd" style="margin-bottom:8px;">'+reach.toLocaleString()+' anonymised people who '+sd.why+'. High-intent, unconverted — physically near your product but not yet committed.</div>'
+       +'<div style="display:flex;flex-wrap:wrap;gap:4px;">'+['Real-world behaviour','Not cookie-based','Hamburg-specific','Opt-in only','GDPR compliant'].map(function(t){ return '<span style="font-family:var(--mono);font-size:8px;padding:2px 8px;border:1px solid var(--media);color:var(--media);">'+t+'</span>'; }).join('')+'</div></div>'
+       +'<div class="col-title">Reach breakdown</div>'
+       +rr('Total anonymised profiles',reach.toLocaleString(),'var(--media)')+rr('In-vehicle screen reach',inVeh.toLocaleString(),'var(--media)')+rr('Location push (opt-in)',push.toLocaleString(),'var(--ink3)')+rr('vs. digital display CPM','3.2&times; more targeted','var(--green)')+rr('Data basis','Movement patterns only &middot; no names or IDs','var(--ink4)')
+       +lineage([{sensor:'GPS + dwell time AI',vehicle:'Anonymous aggregate',time:S.media.win,conf:94,val:reach.toLocaleString()+' profiles &middot; '+S.media.dist},{sensor:'Intent scoring model v4.2',vehicle:'Anonymous',time:'Updated daily',conf:91,val:'Intent '+sd.i+'/100 &middot; Peak: '+sd.peak}])
+      :'<div class="empty-state"><div class="empty-icon">&#x1F4E1;</div><div class="empty-text">Configure your audience and click<br><strong>Build segment</strong> to see size,<br>intent score, and campaign recommendations.</div></div>')
+    +'</div></div>'
+    +'<div class="compare-bar"><div class="cb"><div class="cb-lbl">Segment A</div><div class="cb-val">'+S.media.seg+' &middot; '+S.media.dist+'</div></div>'
+    +'<div class="cb"><div class="cb-lbl">A/B comparison</div><span class="cb-add" onclick="setView(\'compare\',document.getElementById(\'sb-compare\'))">+ Compare two segments side by side &rarr;</span></div></div>'
+  );
 }
 
-/* ══════════════════════════════════════════════
-   MEDIA PANEL
-══════════════════════════════════════════════ */
-function renderMedia() {
-  var segData = {
-    'Gym & fitness':     {reach:14800,intent:82,peak:'06:30–08:00 and 17:30–19:30',why:'pass fitness studios but have not stopped — high unconverted intent'},
-    'Premium dining':    {reach:9200, intent:74,peak:'19:00–22:00 weekends',why:'drive past premium restaurants on Friday–Saturday evenings'},
-    'Airport travellers':{reach:6400, intent:91,peak:'05:00–08:00 and 17:00–20:00',why:'make regular airport runs — high-value frequent travellers'},
-    'Families & schools':{reach:18400,intent:68,peak:'07:30–08:30 and 14:30–15:30',why:'do school runs in the target district — parent demographic'},
-    'Late-night economy':{reach:7100, intent:77,peak:'23:00–02:00 Fri–Sat',why:'travel in late-night zones — entertainment and nightlife audience'},
-    'Shopping centres':  {reach:22600,intent:71,peak:'11:00–14:00 and 15:00–18:00',why:'pass or arrive at major retail locations on weekends'}
+/* ══ OEM ══════════════════════════════════════════════════════════════ */
+function renderOem(){
+  var METRICS={
+    'Brake wear':{bars:[62,78,45,91,55,38,72,80],lbls:['Motorway','City','HafenCity','Reeperbahn','Altona','Suburb','Night','Avg'],c:'var(--amber)',txt:'Urban brake consumption 2.4&times; above spec. Reeperbahn highest at 91% of scale. Current 12,000 km interval too long — recommend 8,000 km for urban fleet.'},
+    'Battery cycles':{bars:[80,95,60,88,70,45,65,72],lbls:['Summer','Winter','Spring','Autumn','Night','Peak','Off-peak','Avg'],c:'var(--blue)',txt:'Degradation 18% faster in winter. Hamburg temperatures push cells below optimal range Jan–Feb mornings. Thermal pre-conditioning not activating below -2°C.'},
+    'Suspension load':{bars:[55,88,40,95,72,60,48,65],lbls:['B75','Reeperbahn','A7','Billstedt','HafenCity','Altona','Suburb','Avg'],c:'var(--media)',txt:'Billstedt and Reeperbahn 2.1&times; above test conditions. 12 vehicles show early damper wear at 28k km vs. 45k km spec. Proactive inspection window: now.'},
+    'Tyre degradation':{bars:[70,85,50,78,60,90,40,68],lbls:['Wet','Dry','Snow','Rain','Day','Night','Mixed','Avg'],c:'var(--green)',txt:'Night driving shows anomalous wear consistent with over-inflation default. Affects Gen-2 batch MO-4000 to MO-5200. OTA pressure recalibration recommended.'}
   };
-  var sd = segData[mediaState.segment] || segData['Gym & fitness'];
-  var winMulti = {'Last 7 days':0.28,'Last 30 days':1,'Last 90 days':2.6}[mediaState.window] || 1;
-  var reach = Math.round(sd.reach * winMulti);
-  var inVehicle = Math.round(reach * 0.34);
-  var pushOptIn = Math.round(reach * 0.19);
-  var cpmUplift = Math.round(sd.intent * 0.38);
-
-  return '<div class="buyer-panel">'
-    + '<div class="bp-header">'
-    + '<div class="bp-header-left">'
-    + '<div class="bp-eyebrow">Media &amp; advertising · Audience intelligence</div>'
-    + '<div class="bp-title">Real-world audience segments. Not cookies — actual movement.</div>'
-    + '<div class="bp-desc">Identify anonymised audiences based on where people physically go in Hamburg — not what they click online. Target the gym-curious, the airport frequent flyer, the Saturday night diner. All opt-in, all GDPR-compliant.</div>'
-    + '</div>'
-    + '<div class="bp-header-right">'
-    + '<button class="hbtn">Export segment</button>'
-    + '<button class="hbtn">Connect DSP</button>'
-    + (queried.media ? '<button class="hbtn primary" onclick="runQuery()">Rebuild</button>' : '<button class="hbtn primary" onclick="runQuery()">Build segment</button>')
-    + '</div></div>'
-
-    + '<div class="metric-strip" style="grid-template-columns:repeat(4,1fr);">'
-    + msCell('Audience size', queried.media ? '<span style="color:var(--purple)">'+reach.toLocaleString()+'</span>' : '—', mediaState.window + ' · ' + mediaState.district)
-    + msCell('Purchase intent score', queried.media ? '<span style="color:'+(sd.intent>80?'var(--green)':'var(--amber)')+'">'+sd.intent+' / 100</span>' : '—', 'Based on movement frequency')
-    + msCell('Peak opportunity', queried.media ? '<span style="color:var(--mid)">'+sd.peak+'</span>' : '—', 'Highest exposure window')
-    + msCell('vs. display advertising', queried.media ? '<span style="color:var(--green)">+'+cpmUplift+'% conversion</span>' : '—', 'Expected uplift based on intent score')
-    + '</div>'
-
-    + '<div class="content-area" style="grid-template-columns:1fr 1fr;">'
-
-    + '<div class="c-panel">'
-    + '<div class="panel-hdr">Segment builder</div>'
-    + qblock('Audience interest', '<div class="chips">' + chips(['Gym & fitness','Premium dining','Airport travellers','Families & schools','Late-night economy','Shopping centres'], mediaState.segment, 'setMediaSegment', 'var(--media)') + '</div><div style="font-size:10px;color:var(--dim);margin-top:6px;">Based on proximity to relevant locations — no personal identity ever shared</div>')
-    + qblock('Target district', '<div class="chips">' + chips(['City centre','Altona + Eimsbüttel','Barmbek + Winterhude','HafenCity','All Hamburg'], mediaState.district, 'setMediaDistrict', 'var(--media)') + '</div>')
-    + qblock('Observation window', '<div class="chips">' + chips(['Last 7 days','Last 30 days','Last 90 days'], mediaState.window, 'setMediaWindow', 'var(--media)') + '</div>')
-    + (queried.media
-      ? '<div class="suggest" style="border-color:var(--media);background:rgba(127,119,221,0.07);">'
-        + '<div class="suggest-title" style="color:var(--media);">Campaign recommendation</div>'
-        + '<div class="suggest-text" style="color:var(--media);">Target ' + inVehicle.toLocaleString() + ' people via in-vehicle screens during ' + sd.peak + ' in ' + mediaState.district + '. Expected conversion uplift: +' + cpmUplift + '% vs. standard display.</div>'
-        + '</div>'
-      : '')
-    + '</div>'
-
-    + '<div class="c-panel">'
-    + '<div class="panel-hdr">Segment intelligence</div>'
-    + (queried.media
-      ? '<div class="aud-card" style="border-color:rgba(127,119,221,0.2);">'
-          + '<div class="aud-card-title">Why this audience is valuable</div>'
-          + '<div class="aud-card-desc">' + reach.toLocaleString() + ' anonymised people who regularly ' + sd.why + '. High-intent, unconverted — physically near your product but not yet committed.</div>'
-          + '<div class="aud-tags">'
-          + '<span class="aud-tag" style="background:rgba(127,119,221,0.12);color:var(--media);">Real-world behaviour</span>'
-          + '<span class="aud-tag" style="background:rgba(127,119,221,0.12);color:var(--media);">Not cookie-based</span>'
-          + '<span class="aud-tag" style="background:rgba(127,119,221,0.12);color:var(--media);">Hamburg-specific</span>'
-          + '<span class="aud-tag" style="background:rgba(127,119,221,0.12);color:var(--media);">Opt-in only</span>'
-          + '<span class="aud-tag" style="background:rgba(127,119,221,0.12);color:var(--media);">GDPR compliant</span>'
-          + '</div></div>'
-          + '<div class="panel-hdr" style="margin-top:14px;">Reach breakdown</div>'
-          + rrow('Total anonymised profiles', reach.toLocaleString(), 'var(--purple)')
-          + rrow('In-vehicle screen reach', inVehicle.toLocaleString(), 'var(--purple)')
-          + rrow('Location-triggered push (opt-in)', pushOptIn.toLocaleString(), 'var(--mid)')
-          + rrow('Comparable digital CPM', '3.2× more targeted than display', 'var(--green)')
-          + rrow('Data basis', 'Movement patterns only · no names · no identifiers', 'var(--dim)')
-      : '<div style="color:var(--dim);font-size:12px;padding:32px 0;text-align:center;line-height:1.7;">Configure your audience and click <strong style="color:var(--mid);">Build segment</strong><br>to see size, intent score, and campaign recommendations.</div>')
-    + '</div>'
-    + '</div>'
-
-    + '<div class="compare-bar">'
-    + '<div class="cb-side"><div class="cb-label">Segment (current)</div><div style="display:flex;align-items:center;gap:8px;margin-top:3px;"><div style="width:3px;height:3px;border-radius:50%;background:var(--media);"></div><span class="cb-val">' + mediaState.segment + ' · ' + mediaState.district + '</span></div></div>'
-    + '<div class="cb-side"><div class="cb-label">A/B comparison</div><div style="margin-top:3px;"><span class="cb-add">+ Add a second segment to compare reach and intent score</span></div></div>'
-    + '</div>'
-    + '</div>';
+  var md=METRICS[S.oem.metric]||METRICS['Brake wear'];
+  var mx=Math.max.apply(null,md.bars);
+  var ANOM=[{t:'Early damper failure &middot; 12 vehicles',d:'Gen-2 vehicles >28k km in Billstedt/Hammerbrook showing damper wear at 28k vs. 45k km spec. Pothole stress primary cause. Recall window: now.',c:'var(--red)',bg:'var(--red-bg)'},
+    {t:'Battery thermal stress &middot; OTA patch ready',d:'Cells 8–12°C below optimal during 07:00–09:00 peak in Jan–Feb. 18% above warranty degradation. Root cause identified — patch ready, no recall needed.',c:'var(--amber)',bg:'var(--amber-bg)'},
+    {t:'Brake service interval mismatch',d:'Urban-cycle consumption 2.4&times; test-cycle. 12,000 km interval too long — brake risk increases at 10,000–11,000 km in urban fleet.',c:'var(--amber)',bg:'var(--amber-bg)'}];
+  var apiOut=apiMode&&queried.oem?apiJson({status:'ok',model:S.oem.model,metric:S.oem.metric,group_by:S.oem.group,period:S.oem.period,vehicles_analysed:847,spec_deviations:3,ota_fixable:2,recall_required:false,peak_stress:'Reeperbahn',deviation_factor:2.4,gen3_inputs:4}):'';
+  var lin=queried.oem&&!apiMode?lineage([{sensor:'Brake wear aggregate',vehicle:'847 Gen-2',time:S.oem.period,conf:94,val:'Avg 2.4&times; spec at Reeperbahn & Altona'},{sensor:'Suspension IMU',vehicle:'Urban high-mileage',time:S.oem.period,conf:91,val:'12 vehicles early wear &lt;28k km'}]):'';
+  return panelWrap(
+    '<div class="ph"><div class="ph-eye">Automaker &middot; Real-world product intelligence<div class="ph-rule"></div></div>'
+    +'<div class="ph-title">How does your vehicle actually perform in Hamburg?</div>'
+    +'<div class="ph-desc">Your test lab cannot replicate Hamburg. The MOIA fleet gives you real-world component stress across 847 vehicles and hundreds of route types — the ground truth your engineers need for the next generation.</div>'
+    +'<div class="ph-actions">'+apiBtn()+'<button class="btn" onclick="showExport()">Share with R&amp;D</button><button class="btn">API feed</button>'+(queried.oem?'<button class="btn prim" onclick="runQuery()">Refresh</button>':'<button class="btn prim" onclick="runQuery()">Analyse fleet</button>')+'</div></div>'
+    +'<div class="mstrip" style="grid-template-columns:repeat(5,1fr);">'
+    +mc('Fleet analysed','847 vehicles','MOIA Gen-2 &middot; Hamburg')
+    +mc('Spec deviations',queried.oem?'<span style="color:var(--red)">3 found</span>':'—','vs. laboratory conditions')
+    +mc('Peak stress route',queried.oem?'<span style="color:var(--amber)">Reeperbahn</span>':'—','2.4&times; above test-cycle')
+    +mc('OTA-fixable',queried.oem?'<span style="color:var(--green)">2 of 3</span>':'—','No physical recall needed')
+    +mc('Gen-3 inputs',queried.oem?'<span style="color:var(--blue)">4 flagged</span>':'—','Next-gen design parameters')
+    +'</div>'
+    +'<div class="bgrid" style="grid-template-columns:1fr 1fr;">'
+    +'<div class="bcol"><div class="col-title">Analysis builder</div>'
+    +qb('Vehicle model',chips(['MOIA Gen-2','MOIA Gen-1','All models'],S.oem.model,'setOemModel','var(--oem)'))
+    +qb('Metric to analyse',chips(['Brake wear','Battery cycles','Suspension load','Tyre degradation'],S.oem.metric,'setOemMetric','var(--oem)'))
+    +qb('Break down by',chips(['Route type','City district','Season','Time of day'],S.oem.group,'setOemGroup','var(--oem)'))
+    +qb('Analysis period',chips(['Last 3 months','Last 6 months','Last 12 months'],S.oem.period,'setOemPeriod','var(--oem)'))
+    +(queried.oem?'<div class="col-title" style="margin-top:12px;">'+S.oem.metric+' by '+S.oem.group+'</div>'
+      +'<div class="oem-chart-wrap"><div class="oem-bars">'+md.bars.map(function(v,i){ var h=Math.round((v/mx)*100); return '<div class="oem-bar" style="height:'+h+'%;background:'+(v===mx?md.c:'var(--rule2)')+';" title="'+md.lbls[i]+': '+v+'"></div>'; }).join('')+'</div>'
+      +'<div class="oem-xlbls">'+md.lbls.map(function(l){ return '<div class="oem-xlbl">'+l+'</div>'; }).join('')+'</div></div>'
+      +'<div class="sbox" style="border-color:'+md.c+';background:var(--paper2)"><div class="sb-t" style="color:'+md.c+'">Engineering insight</div><div class="sb-d" style="color:'+md.c+'">'+md.txt+'</div></div>'
+      :'')
+    +(apiOut||lin?apiOut+lin:'')+'</div>'
+    +'<div class="bcol"><div class="col-title">Fleet anomalies &middot; Spec deviations</div>'
+    +(queried.oem
+      ?ANOM.map(function(a){ return '<div class="alert" style="border-left-color:'+a.c+';background:'+a.bg+';margin-bottom:8px;"><div class="alert-icon" style="background:'+a.bg+';color:'+a.c+';">!</div><div style="flex:1;"><div class="ft" style="margin-bottom:2px;">'+a.t+'</div><div class="fd">'+a.d+'</div></div></div>'; }).join('')
+       +'<div class="col-title" style="margin-top:12px;">What you can do</div>'
+       +rr('OTA updates possible','2 of 3 findings','var(--green)')+rr('Physical recall required','None','var(--green)')+rr('Service interval change','Brake: 12k &rarr; 8k km urban','var(--amber)')+rr('Warranty revision','Battery: winter clause','var(--amber)')+rr('Gen-3 inputs flagged','4 parameters','var(--blue)')
+       +lin
+      :'<div class="empty-state"><div class="empty-icon">&#x1F527;</div><div class="empty-text">Configure your analysis and click<br><strong>Analyse fleet</strong> to see<br>spec deviations and engineering insights.</div></div>')
+    +'</div></div>'
+    +'<div class="compare-bar"><div class="cb"><div class="cb-lbl">Analysis A</div><div class="cb-val">'+S.oem.metric+' &middot; '+S.oem.group+' &middot; '+S.oem.period+'</div></div>'
+    +'<div class="cb"><div class="cb-lbl">Compare models</div><span class="cb-add" onclick="setView(\'compare\',document.getElementById(\'sb-compare\'))">+ Compare Gen-1 vs. Gen-2 on same metric &rarr;</span></div></div>'
+  );
 }
 
-/* ══════════════════════════════════════════════
-   OEM PANEL
-══════════════════════════════════════════════ */
-function renderOem() {
-  var metricsData = {
-    'Brake wear':      {bars:[62,78,45,91,55,38,72],labels:['Motorway','City','HafenCity','Reeperbahn','Altona','Suburb','Night'],color:'var(--amber)',insight:'Brake wear is 2.4× higher on Reeperbahn and dense city routes vs. motorway. Spec assumes 1.8×. Recommend shortening service interval for urban fleet to 8,000 km.',action:'Update service manual · notify fleet operators'},
-    'Battery cycles':  {bars:[80,95,60,88,70,45,65],labels:['Summer','Winter','Spring','Autumn','Night','Peak hr','Off-peak'],color:'var(--cyan)',insight:'Battery degradation runs 18% faster in winter operation vs. spec. Hamburg temperatures regularly push cells below optimal range. Thermal management software update recommended.',action:'Push OTA update · revise warranty terms'},
-    'Suspension load': {bars:[55,88,40,95,72,60,48],labels:['B75','Reeperbahn','A7','Billstedt','HafenCity','Altona','Suburb'],color:'var(--purple)',insight:'Billstedt and Reeperbahn routes show suspension load 2.1× above test conditions. 3 vehicles in this zone show early damper wear at 28,000 km vs. 45,000 km spec.',action:'Proactive recall for high-mileage urban vehicles'},
-    'Tyre degradation':{bars:[70,85,50,78,60,90,40],labels:['Wet','Dry','Snow','Rain','Day','Night','Mixed'],color:'var(--green)',insight:'Tyre wear in wet conditions 34% higher than dry — expected. Night driving shows anomalous wear pattern suggesting over-inflation default setting needs adjustment.',action:'Revise default tyre pressure · OTA update'}
+/* ══ PLATFORM INTEL ═══════════════════════════════════════════════════ */
+function renderPlatform(){
+  return panelWrap(
+    '<div class="ph"><div class="ph-eye">Platform intelligence &middot; Cross-buyer synthesis<div class="ph-rule"></div></div>'
+    +'<div class="ph-title">What emerges when all four data streams combine</div>'
+    +'<div class="ph-desc">No single buyer sees the full picture. Platform Intelligence layers insurance, city, media, and OEM signals to surface insights invisible in any individual stream — and impossible to find without the AD360 data pool.</div>'
+    +'<div class="ph-actions"><button class="btn" onclick="showExport()">Export briefing</button><button class="btn gold">Weekly digest</button></div></div>'
+    +'<div class="mstrip" style="grid-template-columns:repeat(4,1fr);">'
+    +mc('Active streams','4 / 4','Insurance &middot; City &middot; Media &middot; OEM')
+    +mc('Cross-stream insights','<span style="color:var(--gold-dark)">7 active</span>','Updated in real time')
+    +mc('Highest-value cluster','<span style="color:var(--red)">Reeperbahn</span>','Appears in all 4 streams')
+    +mc('Combined platform value','<span style="color:var(--green)">&euro;40M+</span>','Annual estimated impact')
+    +'</div>'
+    +'<div style="flex:1;overflow-y:auto;padding:20px 24px;">'
+    +'<div class="col-title">Cross-stream findings &middot; Live</div>'
+    +'<div class="pi-card high"><span class="pi-val">&euro;8.2M</span><div class="pi-title">Reeperbahn corridor appears in all 4 data streams simultaneously</div><div class="pi-desc">Insurance: highest claims density. City: most road damage this week. OEM: highest brake wear (2.4&times; spec). Media: highest late-night intent (77/100). No single buyer sees this — combined, it reveals an &euro;8.2M annual opportunity across infrastructure, premium adjustment, and maintenance.</div><div class="pi-sources"><span class="pi-src" style="border-color:var(--ins);color:var(--ins);">Insurance</span><span class="pi-src" style="border-color:var(--city);color:var(--city);">City</span><span class="pi-src" style="border-color:var(--oem);color:var(--oem);">OEM</span><span class="pi-src" style="border-color:var(--media);color:var(--media);">Media</span></div></div>'
+    +'<div class="pi-card high"><span class="pi-val">43 min</span><div class="pi-title">Early warning signals missed because buyers operate in silos</div><div class="pi-desc">Black ice on Elbbruecken detected 43 minutes before first citizen report. Insurance could have proactively flagged risk. City could have dispatched winter service. OEM could have logged the thermal stress event. All three would have acted differently — none had the cross-stream view.</div><div class="pi-sources"><span class="pi-src" style="border-color:var(--city);color:var(--city);">City</span><span class="pi-src" style="border-color:var(--ins);color:var(--ins);">Insurance</span><span class="pi-src" style="border-color:var(--oem);color:var(--oem);">OEM</span></div></div>'
+    +'<div class="pi-card insight"><span class="pi-val">Jan–Feb</span><div class="pi-title">Winter stress pattern affects all 4 buyers — one root cause, four separate discoveries</div><div class="pi-desc">OEM sees battery degradation (+18%). Insurance sees near-miss spike (+34%). City sees ice alerts. Media sees audience shift toward airport. Four anomalies, one cause: Hamburg winter. Platform Intelligence surfaces this in real time. Individual buyers discover it months later.</div><div class="pi-sources"><span class="pi-src" style="border-color:var(--oem);color:var(--oem);">OEM</span><span class="pi-src" style="border-color:var(--ins);color:var(--ins);">Insurance</span><span class="pi-src" style="border-color:var(--city);color:var(--city);">City</span><span class="pi-src" style="border-color:var(--media);color:var(--media);">Media</span></div></div>'
+    +'<div class="pi-card med"><span class="pi-val">+34%</span><div class="pi-title">Gym intent spikes 6 weeks after OEM flags suspension anomalies in outer districts</div><div class="pi-desc">OEM data shows suspension stress rising in Barmbek due to new pothole cluster. Six weeks later, gym-segment movement +34% in those same districts. People walk more, passing fitness studios. Advertisers who see OEM data early can pre-position campaigns before the intent spike. AD360 lag: zero.</div><div class="pi-sources"><span class="pi-src" style="border-color:var(--oem);color:var(--oem);">OEM</span><span class="pi-src" style="border-color:var(--media);color:var(--media);">Media</span></div></div>'
+    +'</div>'
+  );
+}
+
+/* ══ SECONDARY VIEWS ══════════════════════════════════════════════════ */
+function renderAlerts(){
+  var ALL={
+    ins:[{s:'h',t:'Fleet-wide brake anomaly — 14 vehicles',d:'Reeperbahn corridor. Wear 40% above expected. Policies MO-4471 and 13 others. Premium adjustment or maintenance recommended.',time:'2 hrs ago',c:'var(--red)',bg:'var(--red-bg)'},
+         {s:'m',t:'Near-miss cluster &middot; Billstedter Hauptstr.',d:'6 near-miss events from 4 vehicles at the same intersection in 7 days. Location risk factor should be priced into relevant policies.',time:'6 hrs ago',c:'var(--amber)',bg:'var(--amber-bg)'},
+         {s:'l',t:'3 vehicles approaching brake service threshold',d:'MO-2241, MO-6634, MO-7801 predicted to exceed interval within 500 km. Proactive notification to fleet operator recommended.',time:'Yesterday',c:'var(--green)',bg:'var(--green-bg)'}],
+    city:[{s:'h',t:'Traffic light fault &middot; Stresemannstr./Altona',d:'Confirmed by 8 vehicles in 2 hours. Stuck on green for southbound. No city fault report filed. Immediate dispatch recommended.',time:'14 min ago',c:'var(--red)',bg:'var(--red-bg)'},
+          {s:'h',t:'Black ice confirmed &middot; Elbbruecken',d:'Sub-zero surface detected at 06:14 by 3 vehicles. Winter service not deployed. 43 minutes before first public report.',time:'06:14',c:'var(--amber)',bg:'var(--amber-bg)'},
+          {s:'m',t:'Road subsidence &middot; B75 km 14.3',d:'11 vehicles reported abnormal suspension displacement at same 20m stretch. Consistent with subsidence or severe pothole. Schedule inspection.',time:'Yesterday',c:'var(--amber)',bg:'var(--amber-bg)'}],
+    media:[{s:'m',t:'Gym intent surge &middot; Altona this week',d:'Early-morning traffic past fitness locations +34% vs. prior 4 weeks. High purchase intent window open now. Recommend activating campaign.',time:'Today',c:'var(--amber)',bg:'var(--amber-bg)'},
+           {s:'l',t:'New movement corridor &middot; HafenCity',d:'New pattern along Am Sandtorkai — consistent with new residential occupancy. 1,800 new anonymised profiles in 30 days.',time:'3 days ago',c:'var(--green)',bg:'var(--green-bg)'},
+           {s:'l',t:'Airport segment peak window shifted',d:'Early-morning airport traveller peak shifting 30 min earlier. Update campaign scheduling.',time:'This week',c:'var(--green)',bg:'var(--green-bg)'}],
+    oem:[{s:'h',t:'Damper failure risk &middot; 12 Gen-2 vehicles',d:'Vehicles with >28k km in Billstedt/Hammerbrook showing early wear. Spec assumed 45k km. Recall window: now.',time:'Today',c:'var(--red)',bg:'var(--red-bg)'},
+         {s:'h',t:'Battery OTA patch ready',d:'Winter degradation 18% above warranty model. Root cause: thermal pre-conditioning below -2°C. Patch ready, no recall needed.',time:'2 days ago',c:'var(--amber)',bg:'var(--amber-bg)'},
+         {s:'m',t:'Tyre pressure anomaly &middot; night driving',d:'Anomalous wear consistent with over-inflation default. Affects Gen-2 batch MO-4000 to MO-5200.',time:'This week',c:'var(--amber)',bg:'var(--amber-bg)'}],
+    platform:[{s:'h',t:'Cross-stream convergence &middot; Reeperbahn',d:'All 4 streams flagging anomalies in the same corridor simultaneously. Highest multi-stream risk convergence this quarter.',time:'Ongoing',c:'var(--red)',bg:'var(--red-bg)'},
+              {s:'m',t:'Seasonal anomaly across all buyers',d:'OEM, insurance, and city streams all show elevated anomaly rates consistent with Hamburg winter. Pattern identical to last year.',time:'This week',c:'var(--amber)',bg:'var(--amber-bg)'},
+              {s:'l',t:'Data pool expansion &middot; 312 new opt-ins',d:'312 vehicles added to all buyer pools. Segment accuracy improvement expected within 14 days.',time:'Today',c:'var(--green)',bg:'var(--green-bg)'}]
   };
-  var md = metricsData[oemState.metric] || metricsData['Brake wear'];
-  var maxBar = Math.max.apply(null, md.bars);
+  var alerts=ALL[buyer]||ALL.ins;
+  var hi=alerts.filter(function(a){return a.s==='h';}).length;
+  var me=alerts.filter(function(a){return a.s==='m';}).length;
+  return panelWrap(
+    '<div class="ph"><div class="ph-eye">'+BN[buyer]+' &middot; Anomaly alerts<div class="ph-rule"></div></div>'
+    +'<div class="ph-title">Findings that need your attention now</div>'
+    +'<div class="ph-desc">AD360 monitors the data pool continuously. These alerts fired automatically — no query needed.</div>'
+    +'<div class="ph-actions"><button class="btn danger">'+hi+' critical</button><button class="btn" onclick="clearAlerts()">Mark all read</button></div></div>'
+    +'<div class="mstrip" style="grid-template-columns:repeat(3,1fr);">'
+    +mc('Critical','<span style="color:var(--red)">'+hi+'</span>','Requires immediate action')
+    +mc('Moderate','<span style="color:var(--amber)">'+me+'</span>','Review within 24 hours')
+    +mc('Informational','<span style="color:var(--green)">'+(alerts.length-hi-me)+'</span>','No immediate action')
+    +'</div>'
+    +'<div style="flex:1;overflow-y:auto;padding:16px 20px;">'
+    +alerts.map(function(a){ return '<div class="alert" style="border-left-color:'+a.c+';background:'+a.bg+';">'
+      +'<div class="alert-icon" style="background:'+a.bg+';color:'+a.c+';">'+(a.s==='h'?'!':a.s==='m'?'~':'i')+'</div>'
+      +'<div style="flex:1;">'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:3px;"><div class="ft">'+a.t+'</div><div class="alert-time">'+a.time+'</div></div>'
+      +'<div class="fd">'+a.d+'</div></div></div>'; }).join('')
+    +'</div>'
+  );
+}
+function clearAlerts(){ document.getElementById('alert-badge').textContent='0'; render(); }
 
-  var barHtml = '<div class="mini-chart"><div class="chart-bars">';
-  md.bars.forEach(function(v,i){
-    var h = Math.round((v/maxBar)*100);
-    var c = v === maxBar ? md.color : 'rgba(255,255,255,0.15)';
-    barHtml += '<div class="cbar" style="height:'+h+'%;background:'+c+';"></div>';
-  });
-  barHtml += '</div><div class="chart-labels">';
-  md.bars.forEach(function(v,i){
-    barHtml += '<div class="chart-lbl">'+md.labels[i]+'</div>';
-  });
-  barHtml += '</div></div>';
+function renderFleet(){
+  var DATA={
+    ins:{title:'Portfolio risk overview',desc:'Aggregate risk profile across 847 MOIA vehicles under this policy agreement.',cards:[{l:'Vehicles in portfolio',v:'847',c:'var(--ins)',s:'Hamburg &middot; Active'},{l:'Average risk score',v:'34 / 100',c:'var(--green)',s:'78th percentile — low'},{l:'High-risk vehicles >65',v:'23',c:'var(--red)',s:'Require review'},{l:'Maintenance flags active',v:'67',c:'var(--amber)',s:'Across portfolio'},{l:'Claims last 90 days',v:'4',c:'var(--green)',s:'Below forecast'},{l:'Annual claims saving',v:'&euro;1.4M',c:'var(--green)',s:'vs. non-telematics'}]},
+    city:{title:'City-wide infrastructure status',desc:'Live aggregate of Hamburg infrastructure as detected by 3,241 MOIA vehicles.',cards:[{l:'Road damage reports (7d)',v:'84 locations',c:'var(--amber)',s:'14 priority'},{l:'Traffic light faults',v:'7 (2 unresolved)',c:'var(--red)',s:'Dispatch needed'},{l:'Ice alerts this winter',v:'23',c:'var(--blue)',s:'Avg 41 min lead'},{l:'New potholes this week',v:'18',c:'var(--amber)',s:'3 priority'},{l:'Free parking detections',v:'312 spaces',c:'var(--green)',s:'4 min ago'},{l:'City queries / month',v:'847',c:'var(--ink3)',s:'By planning dept'}]},
+    media:{title:'Hamburg audience overview',desc:'Total reachable audience across all MOIA mobility segments.',cards:[{l:'Total reachable profiles',v:'94,200',c:'var(--media)',s:'All segments'},{l:'Active segments',v:'6',c:'var(--media)',s:'Gym, dining, airport...'},{l:'Highest intent segment',v:'Airport 91/100',c:'var(--green)',s:'Most purchase-ready'},{l:'Avg exposures / week',v:'4.7&times;',c:'var(--ink3)',s:'Per person'},{l:'In-vehicle inventory',v:'~31k / day',c:'var(--media)',s:'Hamburg fleet'},{l:'vs. display CPM',v:'3.2&times; targeted',c:'var(--green)',s:'Intent-based'}]},
+    oem:{title:'Gen-2 fleet health summary',desc:'Real-world performance vs. spec across 847 MOIA Gen-2 vehicles in Hamburg.',cards:[{l:'Vehicles monitored',v:'847',c:'var(--oem)',s:'Gen-2 Hamburg'},{l:'Spec deviations',v:'3 active',c:'var(--red)',s:'Engineering action'},{l:'OTA-fixable',v:'2 of 3',c:'var(--green)',s:'No recall needed'},{l:'Peak stress vs. spec',v:'+2.4&times; urban',c:'var(--amber)',s:'Reeperbahn'},{l:'Battery deviation',v:'+18% degradation',c:'var(--amber)',s:'vs. warranty'},{l:'Gen-3 inputs',v:'4 parameters',c:'var(--blue)',s:'Next generation'}]},
+    platform:{title:'Platform network overview',desc:'Combined view across all four buyer streams.',cards:[{l:'Active buyer streams',v:'4 / 4',c:'var(--gold-dark)',s:'All live'},{l:'Cross-stream insights',v:'7 active',c:'var(--gold-dark)',s:'Continuously updated'},{l:'Vehicles in pool',v:'3,241',c:'var(--green)',s:'Hamburg coverage'},{l:'Data points today',v:'84M+',c:'var(--green)',s:'Real-time'},{l:'User consent rate',v:'91%',c:'var(--green)',s:'Of all MOIA users'},{l:'API uptime',v:'99.97%',c:'var(--green)',s:'SLA: 99.9%'}]}
+  };
+  var d=DATA[buyer]||DATA.ins;
+  return panelWrap(
+    '<div class="ph"><div class="ph-eye">'+BN[buyer]+' &middot; '+d.title+'<div class="ph-rule"></div></div>'
+    +'<div class="ph-title">'+d.title+'</div>'
+    +'<div class="ph-desc">'+d.desc+'</div>'
+    +'<div class="ph-actions"><button class="btn" onclick="showExport()">Export report</button></div></div>'
+    +'<div style="flex:1;overflow-y:auto;padding:20px 24px;">'
+    +'<div class="fo-grid">'+d.cards.map(function(c2,i){ return '<div class="fo-card" onclick="'+(buyer==='ins'&&i===0?"showVehicle(1,'#01',28,'var(--green)')":'void(0)')+'">'
+      +'<div class="fo-lbl">'+c2.l+'</div><div class="fo-val" style="color:'+c2.c+'">'+c2.v+'</div><div class="fo-sub">'+c2.s+'</div></div>'; }).join('')+'</div>'
+    +(buyer==='ins'?'<div style="margin-top:10px;font-family:var(--mono);font-size:9px;color:var(--ink4);">Click the risk score card to drill into an individual vehicle profile.</div>':'')
+    +'</div>'
+  );
+}
 
-  var anomalies = [
-    {title:'Early damper wear · Billstedt corridor',desc:'12 vehicles showing damper wear at 28k km vs. 45k km spec. Consistent with high pothole density on B5 stretch.',color:'var(--red)',bg:'rgba(226,75,74,0.1)'},
-    {title:'Battery thermal stress · Winter peak hours',desc:'Cells operate 8–12°C below optimal in morning peak (07:00–09:00 Jan–Feb). Degradation rate 18% above warranty model.',color:'var(--amber)',bg:'rgba(186,117,23,0.08)'},
-    {title:'Brake pad variance · Urban vs. spec',desc:'Urban-cycle brake consumption 2.4× higher than test-cycle spec. Current 12,000 km service interval too long for Hamburg-urban deployment.',color:'var(--amber)',bg:'rgba(186,117,23,0.08)'}
+function renderCompare(){
+  var COMP={
+    ins:{a:'MO-4471 &middot; Last 90 days',b:'MO-4471 &middot; Prior 90 days',rows:[{l:'Risk score',a:'28',ac:'var(--green)',b:'34',bc:'var(--amber)',d:'-18%',dc:'var(--green)'},{l:'Hard braking / 100km',a:'2.1',ac:'var(--green)',b:'3.4',bc:'var(--amber)',d:'-38%',dc:'var(--green)'},{l:'Speed compliance',a:'96%',ac:'var(--green)',b:'91%',bc:'var(--ink3)',d:'+5pp',dc:'var(--green)'},{l:'Near-miss events',a:'3',ac:'var(--amber)',b:'1',bc:'var(--green)',d:'+200%',dc:'var(--red)'},{l:'Maintenance flags',a:'2',ac:'var(--amber)',b:'0',bc:'var(--green)',d:'New flags',dc:'var(--amber)'},{l:'Risk classification',a:'Low',ac:'var(--green)',b:'Moderate',bc:'var(--amber)',d:'Improved',dc:'var(--green)'}]},
+    city:{a:'Reeperbahn &middot; Before repair',b:'Reeperbahn &middot; After repair',rows:[{l:'Road damage / week',a:'14',ac:'var(--red)',b:'2',bc:'var(--green)',d:'-86%',dc:'var(--green)'},{l:'Suspension stress',a:'2.4&times; spec',ac:'var(--red)',b:'1.1&times; spec',bc:'var(--green)',d:'-54%',dc:'var(--green)'},{l:'Potholes / day',a:'8',ac:'var(--amber)',b:'0.3',bc:'var(--green)',d:'-96%',dc:'var(--green)'},{l:'Near-miss / week',a:'6',ac:'var(--red)',b:'1',bc:'var(--green)',d:'-83%',dc:'var(--green)'},{l:'Speed compliance',a:'88%',ac:'var(--amber)',b:'96%',bc:'var(--green)',d:'+8pp',dc:'var(--green)'}]},
+    media:{a:'Gym & fitness &middot; Altona',b:'Airport travellers &middot; Altona',rows:[{l:'Audience size (30d)',a:'14,800',ac:'var(--media)',b:'6,400',bc:'var(--media)',d:'+131%',dc:'var(--green)'},{l:'Purchase intent',a:'82 / 100',ac:'var(--green)',b:'91 / 100',bc:'var(--green)',d:'Airport higher',dc:'var(--green)'},{l:'In-vehicle reach',a:'5,032',ac:'var(--media)',b:'2,176',bc:'var(--media)',d:'Gym larger',dc:'var(--green)'},{l:'vs. display CPM',a:'+82% targeted',ac:'var(--green)',b:'+91% targeted',bc:'var(--green)',d:'Airport wins',dc:'var(--green)'}]},
+    oem:{a:'MOIA Gen-2 &middot; Urban',b:'MOIA Gen-1 &middot; Urban',rows:[{l:'Brake wear vs. spec',a:'2.4&times;',ac:'var(--red)',b:'3.1&times;',bc:'var(--red)',d:'-23% better',dc:'var(--green)'},{l:'Battery deviation',a:'+18%',ac:'var(--amber)',b:'+31%',bc:'var(--red)',d:'-42% better',dc:'var(--green)'},{l:'Suspension failures',a:'12 / 10k km',ac:'var(--amber)',b:'28 / 10k km',bc:'var(--red)',d:'-57% better',dc:'var(--green)'},{l:'Km at first fault',a:'28,000',ac:'var(--amber)',b:'19,000',bc:'var(--red)',d:'+47% longer',dc:'var(--green)'},{l:'OTA-fixable',a:'2 of 3',ac:'var(--green)',b:'1 of 5',bc:'var(--red)',d:'Gen-2 better',dc:'var(--green)'}]},
+    platform:{a:'Insurance stream',b:'City authority stream',rows:[{l:'Data points / day',a:'22M',ac:'var(--ins)',b:'18M',bc:'var(--city)',d:'Similar',dc:'var(--ink4)'},{l:'Avg query value',a:'&euro;4,200',ac:'var(--ins)',b:'&euro;2,800',bc:'var(--city)',d:'+50%',dc:'var(--green)'},{l:'Alerts fired (30d)',a:'47',ac:'var(--amber)',b:'32',bc:'var(--amber)',d:'+47%',dc:'var(--amber)'},{l:'Cross-stream findings',a:'3 of 7',ac:'var(--ink3)',b:'4 of 7',bc:'var(--ink3)',d:'Similar',dc:'var(--ink4)'}]}
+  };
+  var d=COMP[buyer]||COMP.ins;
+  var cols='grid-template-columns:180px 1fr 1fr 80px';
+  return panelWrap(
+    '<div class="ph"><div class="ph-eye">'+BN[buyer]+' &middot; Scenario comparison<div class="ph-rule"></div></div>'
+    +'<div class="ph-title">Side-by-side analysis — same metric, different context</div>'
+    +'<div class="ph-desc">Compare two queries directly to see what changed, improved, or diverged across time periods, vehicles, or configurations.</div>'
+    +'<div class="ph-actions"><button class="btn prim" onclick="showExport()">Export comparison</button></div></div>'
+    +'<div style="flex:1;overflow-y:auto;padding:20px 24px;">'
+    +'<div class="sc-table">'
+    +'<div class="sc-thead" style="'+cols+';"><div class="sc-th">Metric</div>'
+    +'<div class="sc-th"><div style="display:flex;align-items:center;gap:6px;"><div style="width:4px;height:4px;border-radius:50%;background:'+BC[buyer]+';"></div>'+d.a+'</div></div>'
+    +'<div class="sc-th"><div style="display:flex;align-items:center;gap:6px;"><div style="width:4px;height:4px;border-radius:50%;background:var(--ink4);"></div>'+d.b+'</div></div>'
+    +'<div class="sc-th">Delta</div></div>'
+    +d.rows.map(function(r){ return '<div class="sc-row" style="'+cols+';"><div class="sc-td lbl">'+r.l+'</div><div class="sc-td" style="color:'+r.ac+'">'+r.a+'</div><div class="sc-td" style="color:'+r.bc+'">'+r.b+'</div><div class="sc-td delta" style="color:'+r.dc+'">'+r.d+'</div></div>'; }).join('')+'</div></div>'
+  );
+}
+
+function renderSchedule(){
+  return panelWrap(
+    '<div class="ph"><div class="ph-eye">'+BN[buyer]+' &middot; Scheduled queries<div class="ph-rule"></div></div>'
+    +'<div class="ph-title">Run any query automatically. Get results delivered.</div>'
+    +'<div class="ph-desc">Configure queries to run on a schedule and push results via webhook, email, Slack, or API — no manual intervention needed.</div>'
+    +'<div class="ph-actions"><button class="btn prim">Activate schedule</button></div></div>'
+    +'<div style="flex:1;overflow-y:auto;padding:20px 24px;">'
+    +'<div class="col-title">New schedule</div>'
+    +'<div class="sched-form">'
+    +'<div class="sf-row"><span class="sf-lbl">Run every</span><div class="chips">'+['Hourly','Daily 07:00','Weekly Mon','Monthly 1st'].map(function(o,i){ return '<div class="chip'+(i===1?' on':'')+'" onclick="this.closest(\'.chips\').querySelectorAll(\'.chip\').forEach(function(c){c.classList.remove(\'on\')});this.classList.add(\'on\')">'+o+'</div>'; }).join('')+'</div></div>'
+    +'<div class="sf-row"><span class="sf-lbl">Deliver to</span><div class="chips">'+['Webhook','Email','Slack','API pull'].map(function(o,i){ return '<div class="chip'+(i<2?' on':'')+'" onclick="this.classList.toggle(\'on\')">'+o+'</div>'; }).join('')+'</div></div>'
+    +'<div class="sf-row"><span class="sf-lbl">Alert when</span><div class="chips">'+['New findings only','Score changes >5pts','Any anomaly','Always send'].map(function(o,i){ return '<div class="chip'+(i===0?' on':'')+'" onclick="this.closest(\'.chips\').querySelectorAll(\'.chip\').forEach(function(c){c.classList.remove(\'on\')});this.classList.add(\'on\')">'+o+'</div>'; }).join('')+'</div></div>'
+    +'<div class="sf-row"><span class="sf-lbl">Format</span><div class="chips">'+['JSON / API','PDF summary','CSV','Dashboard link'].map(function(o,i){ return '<div class="chip'+(i<2?' on':'')+'" onclick="this.classList.toggle(\'on\')">'+o+'</div>'; }).join('')+'</div></div>'
+    +'</div>'
+    +'<div class="col-title" style="margin-top:4px;">Active schedules</div>'
+    +[{n:'Weekly risk report &middot; Portfolio',r:'Every Monday 07:00',s:'Today 07:00',d:'Webhook + PDF'},{n:'Daily anomaly digest',r:'Daily 08:00',s:'Today 08:00',d:'Slack + Email'},{n:'Monthly fleet summary',r:'1st of month',s:'Apr 1',d:'PDF only'}].map(function(s2){
+      return '<div class="sched-row"><div class="sched-dot" style="background:var(--green);"></div>'
+        +'<div style="flex:1;"><div style="font-size:12px;font-weight:500;margin-bottom:2px;">'+s2.n+'</div><div style="font-size:10px;color:var(--ink4);">'+s2.r+' &middot; Last run: '+s2.s+' &middot; '+s2.d+'</div></div>'
+        +'<div class="btn" style="font-size:8px;cursor:pointer;" onclick="this.textContent=this.textContent===\'Pause\'?\'Resume\':\'Pause\'">Pause</div></div>';
+    }).join('')+'</div>'
+  );
+}
+
+function renderSaved(){
+  var all=[
+    {n:'Weekly risk report &middot; MO-4471',b:'ins',m:'Braking, Speed, Wear &middot; 90 days',last:'Today 08:12',runs:847},
+    {n:'Reeperbahn damage cluster',b:'city',m:'Road damage, Potholes &middot; 24h',last:'Yesterday',runs:23},
+    {n:'Gym segment &middot; Altona Jan',b:'media',m:'Gym & fitness &middot; 30 days',last:'3 days ago',runs:12},
+    {n:'Q4 battery degradation',b:'oem',m:'Battery cycles &middot; Winter &middot; Gen-2',last:'Last week',runs:4},
+    {n:'Cross-stream &middot; Reeperbahn briefing',b:'platform',m:'All 4 streams &middot; Q4',last:'2 weeks ago',runs:8},
+    {n:'Near-miss premium model',b:'ins',m:'Near-miss events &middot; 6 months',last:'Last month',runs:156},
+    {n:'Traffic light faults &middot; Weekly',b:'city',m:'Traffic light faults &middot; 7 days',last:'Last month',runs:52}
   ];
-
-  return '<div class="buyer-panel">'
-    + '<div class="bp-header">'
-    + '<div class="bp-header-left">'
-    + '<div class="bp-eyebrow">Automaker · Product intelligence</div>'
-    + '<div class="bp-title">How does your vehicle actually perform in the real world?</div>'
-    + '<div class="bp-desc">Your test lab cannot replicate Hamburg. MOIA fleet gives you real-world component stress data across thousands of vehicles and hundreds of route types — the ground truth your engineers need to improve the next generation.</div>'
-    + '</div>'
-    + '<div class="bp-header-right">'
-    + '<button class="hbtn">Share with R&amp;D</button>'
-    + '<button class="hbtn">API feed</button>'
-    + (queried.oem ? '<button class="hbtn primary" onclick="runQuery()">Refresh</button>' : '<button class="hbtn primary" onclick="runQuery()">Analyse fleet</button>')
-    + '</div></div>'
-
-    + '<div class="metric-strip" style="grid-template-columns:repeat(4,1fr);">'
-    + msCell('Fleet analysed', '847 vehicles', 'MOIA Gen-2 · Hamburg')
-    + msCell('Spec deviation found', queried.oem ? '<span style="color:var(--red)">3 anomalies</span>' : '—', 'vs. laboratory test conditions')
-    + msCell('Highest stress route', queried.oem ? '<span style="color:var(--amber)">Reeperbahn</span>' : '—', '2.4× above test-cycle baseline')
-    + msCell('Actionable findings', queried.oem ? '<span style="color:var(--green)">2 OTA updates possible</span>' : '—', 'No physical recall needed')
-    + '</div>'
-
-    + '<div class="content-area" style="grid-template-columns:1fr 1fr;">'
-
-    + '<div class="c-panel">'
-    + '<div class="panel-hdr">Analysis builder</div>'
-    + qblock('Vehicle model', '<div class="chips">' + chips(['MOIA Gen-2 Electric','MOIA Gen-1','All models'], oemState.model, 'setOemModel', 'var(--amber)') + '</div>')
-    + qblock('Metric to analyse', '<div class="chips">' + chips(['Brake wear','Battery cycles','Suspension load','Tyre degradation'], oemState.metric, 'setOemMetric', 'var(--amber)') + '</div>')
-    + qblock('Break down by', '<div class="chips">' + chips(['Route type','City district','Season','Time of day'], oemState.groupBy, 'setOemGroup', 'var(--amber)') + '</div>')
-    + qblock('Period', '<div class="chips">' + chips(['Last 3 months','Last 6 months','Last 12 months'], oemState.period, 'setOemPeriod', 'var(--amber)') + '</div>')
-    + (queried.oem
-      ? '<div style="margin-top:12px;"><div class="panel-hdr">'+oemState.metric+' by '+oemState.groupBy+'</div>'
-        + barHtml
-        + '<div class="suggest" style="border-color:'+md.color+';background:rgba(255,255,255,0.03);">'
-        + '<div class="suggest-title" style="color:'+md.color+';">Engineering insight</div>'
-        + '<div class="suggest-text" style="color:'+md.color+';">'+md.insight+'</div>'
-        + '</div></div>'
-      : '')
-    + '</div>'
-
-    + '<div class="c-panel">'
-    + '<div class="panel-hdr">Fleet anomalies · Spec deviations</div>'
-    + (queried.oem
-      ? anomalies.map(function(a){
-          return '<div class="alert-row" style="border-left-color:'+a.color+';background:'+a.bg+';">'
-            + '<div class="alert-icon" style="background:'+a.bg+';color:'+a.color+';">!</div>'
-            + '<div class="alert-body">'
-            + '<div class="alert-title">'+a.title+'</div>'
-            + '<div class="alert-desc">'+a.desc+'</div>'
-            + '</div></div>';
-        }).join('')
-        + '<div style="margin-top:14px;">'
-        + '<div class="panel-hdr">What you can do with this</div>'
-        + rrow('OTA software updates possible', '2 of 3 findings', 'var(--green)')
-        + rrow('Physical recalls needed', 'None', 'var(--green)')
-        + rrow('Service interval adjustment', 'Brake pads: 12k → 8k km urban', 'var(--amber)')
-        + rrow('Warranty model revision', 'Battery: winter degradation clause', 'var(--amber)')
-        + rrow('Next-gen spec input', '4 design parameters flagged for Gen-3', 'var(--cyan)')
-        + '</div>'
-      : '<div style="color:var(--dim);font-size:12px;padding:32px 0;text-align:center;line-height:1.7;">Configure your analysis and click <strong style="color:var(--mid);">Analyse fleet</strong><br>to see real-world spec deviations<br>across the MOIA Hamburg fleet.</div>')
-    + '</div>'
-    + '</div>'
-
-    + '<div class="compare-bar">'
-    + '<div class="cb-side"><div class="cb-label">Analysis (current)</div><div style="display:flex;align-items:center;gap:8px;margin-top:3px;"><div style="width:3px;height:3px;border-radius:50%;background:var(--amber);"></div><span class="cb-val">'+oemState.metric+' · '+oemState.groupBy+' · '+oemState.period+'</span></div></div>'
-    + '<div class="cb-side"><div class="cb-label">Compare models</div><div style="margin-top:3px;"><span class="cb-add">+ Compare Gen-1 vs. Gen-2 performance on same metric</span></div></div>'
-    + '</div>'
-    + '</div>';
+  return panelWrap(
+    '<div class="ph"><div class="ph-eye">Saved queries &middot; Query library<div class="ph-rule"></div></div>'
+    +'<div class="ph-title">Your saved query library</div>'
+    +'<div class="ph-desc">Saved queries across all buyer contexts. Click Run to re-execute with fresh data.</div>'
+    +'<div class="ph-actions"><button class="btn prim">New query</button></div></div>'
+    +'<div style="flex:1;overflow-y:auto;">'
+    +all.map(function(s2){
+      var bc=BC[s2.b]||'var(--ink4)';
+      return '<div class="saved-row" onclick="switchBuyer(\''+s2.b+'\');runQuery();">'
+        +'<div class="saved-dot" style="background:'+bc+'"></div>'
+        +'<div style="flex:1;"><div style="font-size:12px;font-weight:500;margin-bottom:2px;">'+s2.n+'</div><div style="font-size:10px;color:var(--ink4);">'+s2.m+'</div></div>'
+        +'<div style="text-align:right;margin-right:10px;"><div style="font-size:11px;color:'+bc+'">'+BN[s2.b]+'</div><div style="font-family:var(--mono);font-size:9px;color:var(--ink4);">'+s2.last+' &middot; '+s2.runs+' runs</div></div>'
+        +'<div class="saved-run" onclick="event.stopPropagation();switchBuyer(\''+s2.b+'\');runQuery();">Run</div>'
+        +'</div>';
+    }).join('')+'</div>'
+  );
 }
 
-/* ── HELPERS ── */
-function msCell(lbl,val,delta){ return '<div class="ms-cell"><div class="ms-lbl">'+lbl+'</div><div class="ms-val">'+val+'</div><div class="ms-delta">'+delta+'</div></div>'; }
-function qblock(lbl,content){ return '<div class="qblock"><div class="qblock-lbl">'+lbl+'</div>'+content+'</div>'; }
-function rrow(lbl,val,color){ return '<div class="rrow"><span class="rrow-lbl">'+lbl+'</span><span class="rrow-val" style="color:'+color+'">'+val+'</span></div>'; }
-function findingHTML(num,bg,color,title,desc,tag,tagBg,tagColor){
-  return '<div class="finding">'
-    +'<div class="finding-num" style="background:'+bg+';color:'+color+'">'+num+'</div>'
-    +'<div class="finding-body">'
-    +'<div class="finding-title">'+title+'</div>'
-    +'<div class="finding-desc">'+desc+'</div>'
-    +'<span class="finding-tag" style="background:'+tagBg+';color:'+tagColor+'">'+tag+'</span>'
-    +'</div></div>';
-}
-
-/* ── STATE SETTERS ── */
-function setInsPeriod(v){ insState.period=v; renderMain(); }
-function toggleInsCat(v){ var i=insState.cats.indexOf(v); if(i>-1) insState.cats.splice(i,1); else insState.cats.push(v); renderMain(); }
-function setInsBenchmark(v){ insState.benchmark=v; renderMain(); }
-function toggleCityTopic(v){ var i=cityState.topics.indexOf(v); if(i>-1) cityState.topics.splice(i,1); else cityState.topics.push(v); renderMain(); }
-function setCityArea(v){ cityState.area=v; renderMain(); }
-function setCityWindow(v){ cityState.window=v; renderMain(); }
-function setMediaSegment(v){ mediaState.segment=v; renderMain(); }
-function setMediaDistrict(v){ mediaState.district=v; renderMain(); }
-function setMediaWindow(v){ mediaState.window=v; renderMain(); }
-function setOemModel(v){ oemState.model=v; renderMain(); }
-function setOemMetric(v){ oemState.metric=v; renderMain(); }
-function setOemGroup(v){ oemState.groupBy=v; renderMain(); }
-function setOemPeriod(v){ oemState.period=v; renderMain(); }
-function updateSfVehicle(v){ document.getElementById('sf-vehicle').textContent=v||'—'; }
-
-function runQuery(){
-  queried[currentBuyer]=true;
-  renderMain();
-  if(currentBuyer==='city' && queried.city) setTimeout(initMap, 100);
-}
-
+/* ══ MAP ══════════════════════════════════════════════════════════════ */
 function initMap(){
-  if(mapInstance) { mapInstance.remove(); mapInstance=null; }
-  var el = document.getElementById('city-map');
-  if(!el) return;
-  mapboxgl.accessToken = TOKEN;
-  mapInstance = new mapboxgl.Map({
-    container:'city-map',
-    style:'mapbox://styles/mapbox/dark-v11',
-    center:[9.993,53.551],
-    zoom:12.5,
-    interactive:true
-  });
-  mapInstance.on('load', function(){
-    var pts = [];
-    if(cityState.topics.includes('Road damage')){
-      pts = pts.concat([
-        {c:[9.9687,53.5504],col:'#BA7517',lbl:'Road damage'},
-        {c:[9.9923,53.5566],col:'#BA7517',lbl:'Road damage'},
-        {c:[10.004,53.5477],col:'#BA7517',lbl:'Road damage'},
-        {c:[9.9812,53.5449],col:'#BA7517',lbl:'Road damage'},
-        {c:[10.013,53.558],col:'#BA7517',lbl:'Road damage'},
-        {c:[9.975,53.562],col:'#BA7517',lbl:'Road damage'}
-      ]);
-    }
-    if(cityState.topics.includes('Traffic light faults')){
-      pts = pts.concat([
-        {c:[9.9903,53.5533],col:'#E24B4A',lbl:'Traffic light fault'},
-        {c:[10.005,53.548],col:'#E24B4A',lbl:'Traffic light fault'},
-        {c:[9.9745,53.5601],col:'#E24B4A',lbl:'Traffic light fault'}
-      ]);
-    }
-    if(cityState.topics.includes('Ice & black ice')){
-      pts = pts.concat([
-        {c:[10.023,53.535],col:'#00d4ff',lbl:'Ice detected'},
-        {c:[10.028,53.538],col:'#00d4ff',lbl:'Ice detected'}
-      ]);
-    }
-    if(cityState.topics.includes('Parking availability')){
-      pts = pts.concat([
-        {c:[10.001,53.541],col:'#1D9E75',lbl:'Free parking'}
-      ]);
-    }
+  if(mapInst){ mapInst.remove(); mapInst=null; }
+  var el=document.getElementById('city-map'); if(!el) return;
+  mapboxgl.accessToken=TOKEN;
+  mapInst=new mapboxgl.Map({container:'city-map',style:'mapbox://styles/mapbox/light-v11',center:[9.993,53.551],zoom:12.5,interactive:true});
+  mapInst.on('load',function(){
+    var pts=[];
+    if(S.city.topics.includes('Road damage')||S.city.topics.includes('Potholes'))
+      pts=pts.concat([{c:[9.9687,53.5504],col:'#BA7517',t:'Road damage',d:'Pothole depth est. 4cm &middot; conf. 91%'},{c:[9.9923,53.5566],col:'#BA7517',t:'Road damage',d:'Surface crack &middot; B75 km 14.3'},{c:[10.004,53.5477],col:'#BA7517',t:'Pothole cluster',d:'3 vehicles reported &middot; high conf.'},{c:[9.9812,53.5449],col:'#EF9F27',t:'Road damage',d:'Multiple reports &middot; medium severity'},{c:[10.013,53.558],col:'#BA7517',t:'Road damage',d:'Billstedter Hauptstr.'},{c:[9.975,53.562],col:'#EF9F27',t:'Minor damage',d:'Low severity &middot; conf. 72%'}]);
+    if(S.city.topics.includes('Traffic light faults'))
+      pts=pts.concat([{c:[9.9903,53.5533],col:'#A32D2D',t:'Traffic light fault',d:'Stuck green southbound &middot; CRITICAL'},{c:[10.005,53.548],col:'#A32D2D',t:'Traffic light fault',d:'Intermittent failure &middot; 2 vehicles'}]);
+    if(S.city.topics.includes('Ice & black ice'))
+      pts=pts.concat([{c:[10.023,53.535],col:'#185FA5',t:'Ice detected',d:'Sub-zero surface &middot; 06:14 &middot; 3 vehicles'},{c:[10.028,53.538],col:'#185FA5',t:'Black ice',d:'Elbbruecken &middot; high risk'}]);
+    if(S.city.topics.includes('Parking'))
+      pts=pts.concat([{c:[10.001,53.541],col:'#3B6D11',t:'Free parking',d:'312 spaces &middot; HafenCity east'}]);
     pts.forEach(function(p){
-      var el2 = document.createElement('div');
-      el2.style.cssText = 'width:10px;height:10px;border-radius:50%;background:'+p.col+';border:2px solid rgba(255,255,255,0.3);';
-      new mapboxgl.Marker({element:el2}).setLngLat(p.c).addTo(mapInstance);
+      var el2=document.createElement('div');
+      el2.style.cssText='width:11px;height:11px;border-radius:50%;background:'+p.col+';border:2px solid rgba(255,255,255,0.8);cursor:pointer;';
+      new mapboxgl.Marker({element:el2}).setLngLat(p.c).addTo(mapInst);
+      el2.addEventListener('mouseenter',function(e){
+        var popup=document.createElement('div'); popup.className='map-popup';
+        popup.style.cssText='left:'+(e.clientX+14)+'px;top:'+(e.clientY-12)+'px;';
+        popup.innerHTML='<div class="map-popup-title" style="color:'+p.col+'">'+p.t+'</div><div class="map-popup-row"><span style="color:var(--ink4)">Detail</span><span>'+p.d+'</span></div>';
+        document.getElementById('main-content').appendChild(popup); el2._popup=popup;
+      });
+      el2.addEventListener('mouseleave',function(){ if(el2._popup){ el2._popup.remove(); el2._popup=null; }});
     });
   });
 }
 
-
-/* ══════════════════════════════════════════════
-   ALERTS VIEW
-══════════════════════════════════════════════ */
-function renderAlerts() {
-  var buyerColor = buyerColors[currentBuyer];
-  var alerts = {
-    ins: [
-      {sev:'high',title:'Fleet-wide brake anomaly detected',desc:'14 vehicles in the Reeperbahn corridor show brake wear 40% above expected at current mileage. Affects policies MO-4471, MO-3892, MO-5104 and 11 others. Premium adjustment or maintenance requirement recommended.',time:'2 hours ago'},
-      {sev:'medium',title:'Near-miss cluster · Billstedter Hauptstr.',desc:'6 near-miss events from 4 different vehicles at the same intersection in the last 7 days. Statistically significant. Location risk factor should be priced into relevant policies.',time:'6 hours ago'},
-      {sev:'low',title:'3 vehicles approaching service threshold',desc:'MO-2241, MO-6634, MO-7801 predicted to exceed brake service interval within 500 km. No immediate risk but recommend proactive notification to fleet operator.',time:'Yesterday'}
-    ],
-    city: [
-      {sev:'high',title:'Traffic light fault · Stresemannstr./Altona',desc:'Independent sensor confirmation from 8 vehicles in 2 hours. Light appears stuck on green for southbound traffic. No city fault report filed yet. Immediate technician dispatch recommended.',time:'14 min ago'},
-      {sev:'high',title:'Black ice confirmed · Elbbruecken',desc:'Sub-zero surface temperature detected by 3 vehicles at 06:14. Winter road service not yet deployed to this zone. 43 minutes before first public report.',time:'06:14 today'},
-      {sev:'medium',title:'Road subsidence detected · B75 km 14.3',desc:'11 vehicles reported abnormal suspension displacement at the same 20m stretch. Consistent with road subsidence or severe pothole development. Schedule inspection.',time:'Yesterday'}
-    ],
-    media: [
-      {sev:'medium',title:'Surge in gym-adjacent movement · Altona',desc:'Unusual spike in early-morning traffic past fitness locations in Altona this week (+34% vs. prior 4 weeks). January effect — high purchase intent window open now. Recommend activating campaign.',time:'Today'},
-      {sev:'low',title:'New high-density corridor identified · HafenCity',desc:'New movement pattern emerging along Am Sandtorkai — consistent with new residential occupancy. 1,800 new anonymised profiles in last 30 days. Add to available segments.',time:'3 days ago'},
-      {sev:'low',title:'Airport segment · peak window shift',desc:'Early-morning airport traveller peak shifting 30 min earlier (now 05:30 vs. 06:00). Update campaign scheduling for this segment.',time:'This week'}
-    ],
-    oem: [
-      {sev:'high',title:'Damper failure risk · 12 vehicles',desc:'MO-Gen2 vehicles with >28,000 km in Billstedt/Hammerbrook zone showing early damper wear consistent with pothole stress. Spec assumed 45,000 km. Proactive recall window: now.',time:'Today'},
-      {sev:'high',title:'Battery thermal management · OTA fix available',desc:'Winter degradation running 18% above warranty model in Hamburg fleet. Root cause identified: thermal pre-conditioning not activating below -2C. OTA patch ready for deployment.',time:'2 days ago'},
-      {sev:'medium',title:'Tyre pressure default · night driving anomaly',desc:'Anomalous tyre wear pattern in night-driving subset (22:00-05:00). Consistent with over-inflation default. Affects Gen-2 batch MO-4000 to MO-5200. OTA pressure recalibration recommended.',time:'This week'}
-    ]
-  };
-  var sevColors = {high:'var(--red)',medium:'var(--amber)',low:'var(--green)'};
-  var sevBg = {high:'rgba(226,75,74,0.08)',medium:'rgba(186,117,23,0.06)',low:'rgba(29,158,117,0.06)'};
-  var buyerAlerts = alerts[currentBuyer] || alerts.ins;
-  var rows = buyerAlerts.map(function(a) {
-    return '<div class="alert-row" style="border-left-color:'+sevColors[a.sev]+';background:'+sevBg[a.sev]+';margin-bottom:8px;">'
-      +'<div class="alert-icon" style="background:'+sevBg[a.sev]+';color:'+sevColors[a.sev]+';">'+(a.sev==='high'?'!':a.sev==='medium'?'~':'i')+'</div>'
-      +'<div class="alert-body" style="flex:1;">'
-      +'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;">'
-      +'<div class="alert-title">'+a.title+'</div>'
-      +'<div style="font-family:DM Mono,monospace;font-size:9px;color:var(--dim);white-space:nowrap;margin-left:12px;">'+a.time+'</div>'
-      +'</div>'
-      +'<div class="alert-desc">'+a.desc+'</div>'
-      +'</div></div>';
-  }).join('');
-  return '<div class="buyer-panel">'
-    +'<div class="bp-header">'
-    +'<div class="bp-header-left">'
-    +'<div class="bp-eyebrow">'+buyerNames[currentBuyer]+' · Anomaly alerts</div>'
-    +'<div class="bp-title">Findings that need your attention</div>'
-    +'<div class="bp-desc">AD360 continuously monitors the data pool for patterns that deviate from baseline. These alerts fired automatically — no query needed.</div>'
-    +'</div>'
-    +'<div class="bp-header-right">'
-    +'<button class="hbtn">Mark all read</button>'
-    +'<button class="hbtn primary" style="color:var(--red);border-color:var(--red);">3 active</button>'
-    +'</div></div>'
-    +'<div class="metric-strip" style="grid-template-columns:repeat(3,1fr);">'
-    +msCell('Critical','<span style="color:var(--red)">'+buyerAlerts.filter(function(a){return a.sev==='high';}).length+'</span>','Requires immediate action')
-    +msCell('Moderate','<span style="color:var(--amber)">'+buyerAlerts.filter(function(a){return a.sev==='medium';}).length+'</span>','Review within 24 hours')
-    +msCell('Informational','<span style="color:var(--green)">'+buyerAlerts.filter(function(a){return a.sev==='low';}).length+'</span>','No immediate action needed')
-    +'</div>'
-    +'<div style="padding:16px;overflow-y:auto;flex:1;">'+rows+'</div>'
-    +'</div>';
-}
-
-/* ══════════════════════════════════════════════
-   FLEET OVERVIEW VIEW
-══════════════════════════════════════════════ */
-function renderFleetOverview() {
-  var overviews = {
-    ins: {title:'Portfolio risk overview',desc:'Aggregate risk profile across all MOIA vehicles covered by this policy agreement.',metrics:[
-      {l:'Vehicles in portfolio',v:'847',c:'var(--ins)'},
-      {l:'Average risk score',v:'34 / 100',c:'var(--green)'},
-      {l:'High-risk vehicles (>65)',v:'23',c:'var(--red)'},
-      {l:'Maintenance flags active',v:'67',c:'var(--amber)'},
-      {l:'Claims in last 90 days',v:'4',c:'var(--green)'},
-      {l:'Expected annual claims saving',v:'€1.4M',c:'var(--green)'}
-    ]},
-    city: {title:'City-wide infrastructure status',desc:'Live aggregate view of Hamburg infrastructure as seen by the MOIA sensor network.',metrics:[
-      {l:'Road damage reports (7 days)',v:'84 locations',c:'var(--amber)'},
-      {l:'Traffic light faults detected',v:'7 (2 unresolved)',c:'var(--red)'},
-      {l:'Ice alerts fired this winter',v:'23',c:'var(--cyan)'},
-      {l:'Avg. detection lead time',v:'41 min',c:'var(--green)'},
-      {l:'Pothole reports (new this week)',v:'18',c:'var(--amber)'},
-      {l:'Parking data points / day',v:'12,400',c:'var(--mid)'}
-    ]},
-    media: {title:'Hamburg audience overview',desc:'Total reachable audience across all MOIA mobility segments — anonymised, opt-in, GDPR-compliant.',metrics:[
-      {l:'Total reachable profiles',v:'94,200',c:'var(--media)'},
-      {l:'Active segments available',v:'6',c:'var(--media)'},
-      {l:'Highest intent segment',v:'Airport (91/100)',c:'var(--green)'},
-      {l:'Avg. weekly exposures / person',v:'4.7×',c:'var(--mid)'},
-      {l:'In-vehicle screen inventory / day',v:'~31,000 trips',c:'var(--media)'},
-      {l:'vs. digital display CPM',v:'3.2× more targeted',c:'var(--green)'}
-    ]},
-    oem: {title:'Gen-2 fleet health summary',desc:'Real-world performance of the MOIA Gen-2 fleet vs. laboratory test specifications.',metrics:[
-      {l:'Vehicles monitored',v:'847',c:'var(--amber)'},
-      {l:'Spec deviations detected',v:'3 active',c:'var(--red)'},
-      {l:'OTA-fixable without recall',v:'2 of 3',c:'var(--green)'},
-      {l:'Avg. brake wear vs. spec',v:'+2.4× urban',c:'var(--amber)'},
-      {l:'Battery winter degradation',v:'+18% vs. model',c:'var(--amber)'},
-      {l:'Gen-3 design inputs flagged',v:'4 parameters',c:'var(--cyan)'}
-    ]}
-  };
-  var ov = overviews[currentBuyer] || overviews.ins;
-  var metricCards = ov.metrics.map(function(m){
-    return '<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:14px;border-radius:3px;">'
-      +'<div style="font-family:DM Mono,monospace;font-size:8px;letter-spacing:1px;color:var(--dim);margin-bottom:6px;">'+m.l+'</div>'
-      +'<div style="font-size:22px;font-family:Bebas Neue,sans-serif;letter-spacing:1px;color:'+m.c+';">'+m.v+'</div>'
-      +'</div>';
-  }).join('');
-  return '<div class="buyer-panel">'
-    +'<div class="bp-header">'
-    +'<div class="bp-header-left">'
-    +'<div class="bp-eyebrow">'+buyerNames[currentBuyer]+' · '+ov.title+'</div>'
-    +'<div class="bp-title">'+ov.title+'</div>'
-    +'<div class="bp-desc">'+ov.desc+'</div>'
-    +'</div>'
-    +'<div class="bp-header-right"><button class="hbtn">Export report</button></div>'
-    +'</div>'
-    +'<div style="padding:16px;flex:1;overflow-y:auto;">'
-    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">'+metricCards+'</div>'
-    +'</div>'
-    +'</div>';
-}
-
-/* ══════════════════════════════════════════════
-   SAVED QUERIES VIEW
-══════════════════════════════════════════════ */
-function renderSaved() {
-  var saved = [
-    {name:'Weekly risk report · MO-4471',buyer:'Insurance',last:'Today 08:12',cats:'Braking, Speed, Wear'},
-    {name:'Reeperbahn damage cluster',buyer:'City authority',last:'Yesterday',cats:'Road damage, 24h window'},
-    {name:'Gym segment · Altona Jan',buyer:'Media',last:'3 days ago',cats:'Gym & fitness, 30 days'},
-    {name:'Q4 battery degradation analysis',buyer:'Automaker',last:'Last week',cats:'Battery cycles, Winter, Gen-2'}
-  ];
-  var rows = saved.map(function(s){
-    var buyerDot = {Insurance:'var(--ins)',City:'var(--city)','City authority':'var(--city)',Media:'var(--media)',Automaker:'var(--amber)'}[s.buyer]||'var(--dim)';
-    return '<div style="display:flex;align-items:center;gap:14px;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;">'
-      +'<div style="width:8px;height:8px;border-radius:50%;background:'+buyerDot+';flex-shrink:0;"></div>'
-      +'<div style="flex:1;">'
-      +'<div style="font-size:13px;font-weight:500;margin-bottom:2px;">'+s.name+'</div>'
-      +'<div style="font-size:11px;color:var(--dim);">'+s.cats+'</div>'
-      +'</div>'
-      +'<div style="text-align:right;flex-shrink:0;">'
-      +'<div style="font-size:11px;color:var(--mid);">'+s.buyer+'</div>'
-      +'<div style="font-family:DM Mono,monospace;font-size:9px;color:var(--dim);">'+s.last+'</div>'
-      +'</div>'
-      +'<div style="font-family:DM Mono,monospace;font-size:9px;color:var(--dim);padding:4px 10px;border:1px solid var(--border);border-radius:2px;">Run</div>'
-      +'</div>';
-  }).join('');
-  return '<div class="buyer-panel">'
-    +'<div class="bp-header">'
-    +'<div class="bp-header-left">'
-    +'<div class="bp-eyebrow">Saved queries</div>'
-    +'<div class="bp-title">Your saved query library</div>'
-    +'<div class="bp-desc">Queries you have saved for repeat use. Click Run to re-execute with fresh data.</div>'
-    +'</div>'
-    +'<div class="bp-header-right"><button class="hbtn primary">New query</button></div>'
-    +'</div>'
-    +'<div style="flex:1;overflow-y:auto;">'+rows+'</div>'
-    +'</div>';
-}
-
-function renderMain(){
+/* ══ RENDER ═══════════════════════════════════════════════════════════ */
+function render(){
   var html;
-  if(currentView === 'alert') {
-    html = renderAlerts();
-  } else if(currentView === 'fleet') {
-    html = renderFleetOverview();
-  } else if(currentView === 'saved') {
-    html = renderSaved();
-  } else {
-    html = currentBuyer==='ins' ? renderIns()
-         : currentBuyer==='city' ? renderCity()
-         : currentBuyer==='media' ? renderMedia()
-         : renderOem();
-  }
-  document.getElementById('main-content').innerHTML = html;
-  if(currentBuyer==='city' && queried.city && currentView==='profile') setTimeout(initMap, 100);
+  if(view==='alert') html=renderAlerts();
+  else if(view==='fleet') html=renderFleet();
+  else if(view==='compare') html=renderCompare();
+  else if(view==='schedule') html=renderSchedule();
+  else if(view==='saved') html=renderSaved();
+  else if(buyer==='platform') html=renderPlatform();
+  else if(buyer==='ins') html=renderIns();
+  else if(buyer==='city') html=renderCity();
+  else if(buyer==='media') html=renderMedia();
+  else html=renderOem();
+  document.getElementById('main-content').innerHTML=html;
+  if(buyer==='city'&&view==='profile'&&queried.city) setTimeout(initMap,160);
 }
 
-/* live pool counter animation */
-setInterval(function(){
-  var base = 3241;
-  var jitter = Math.floor(Math.random()*6)-2;
-  document.getElementById('pool-counter').textContent = (base+jitter).toLocaleString();
-},3000);
-
-renderMain();
+render();
 </script>
 </body>
 </html>
