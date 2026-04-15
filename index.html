@@ -300,6 +300,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 <script>
 var TOKEN = 'pk.eyJ1Ijoic2ltb25yZXV0eiIsImEiOiJjbW54NmUxaGMwMW5yMnFzOG12ZHBzOXJiIn0.gVmqoI1F82W0V839ezA2ZA';
 var currentBuyer = 'ins';
+var currentView = 'profile';
 var mapInstance = null;
 var queried = {ins:false,city:false,media:false,oem:false};
 
@@ -331,11 +332,15 @@ var oemState = {
 
 function switchBuyer(b) {
   currentBuyer = b;
+  currentView = 'profile';
   document.querySelectorAll('.tb-tab').forEach(function(t){ t.classList.remove('active'); t.style.borderBottomColor='transparent'; });
   var tab = document.getElementById('tab-'+b);
   tab.classList.add('active');
   tab.style.borderBottomColor = 'var(--'+b+')';
   document.getElementById('sf-buyer').textContent = buyerNames[b];
+  // Reset sidebar active state
+  document.querySelectorAll('.sb-item').forEach(function(i){ i.classList.remove('active'); });
+  document.getElementById('sb-profile').classList.add('active');
   updateSidebarForBuyer(b);
   renderMain();
 }
@@ -369,6 +374,8 @@ function updateSidebarForBuyer(b) {
 function setSbItem(id, el) {
   document.querySelectorAll('.sb-item').forEach(function(i){ i.classList.remove('active'); });
   el.classList.add('active');
+  currentView = id;
+  renderMain();
 }
 
 function chips(items, selected, onclick, color) {
@@ -811,13 +818,182 @@ function initMap(){
   });
 }
 
+
+/* ══════════════════════════════════════════════
+   ALERTS VIEW
+══════════════════════════════════════════════ */
+function renderAlerts() {
+  var buyerColor = buyerColors[currentBuyer];
+  var alerts = {
+    ins: [
+      {sev:'high',title:'Fleet-wide brake anomaly detected',desc:'14 vehicles in the Reeperbahn corridor show brake wear 40% above expected at current mileage. Affects policies MO-4471, MO-3892, MO-5104 and 11 others. Premium adjustment or maintenance requirement recommended.',time:'2 hours ago'},
+      {sev:'medium',title:'Near-miss cluster · Billstedter Hauptstr.',desc:'6 near-miss events from 4 different vehicles at the same intersection in the last 7 days. Statistically significant. Location risk factor should be priced into relevant policies.',time:'6 hours ago'},
+      {sev:'low',title:'3 vehicles approaching service threshold',desc:'MO-2241, MO-6634, MO-7801 predicted to exceed brake service interval within 500 km. No immediate risk but recommend proactive notification to fleet operator.',time:'Yesterday'}
+    ],
+    city: [
+      {sev:'high',title:'Traffic light fault · Stresemannstr./Altona',desc:'Independent sensor confirmation from 8 vehicles in 2 hours. Light appears stuck on green for southbound traffic. No city fault report filed yet. Immediate technician dispatch recommended.',time:'14 min ago'},
+      {sev:'high',title:'Black ice confirmed · Elbbruecken',desc:'Sub-zero surface temperature detected by 3 vehicles at 06:14. Winter road service not yet deployed to this zone. 43 minutes before first public report.',time:'06:14 today'},
+      {sev:'medium',title:'Road subsidence detected · B75 km 14.3',desc:'11 vehicles reported abnormal suspension displacement at the same 20m stretch. Consistent with road subsidence or severe pothole development. Schedule inspection.',time:'Yesterday'}
+    ],
+    media: [
+      {sev:'medium',title:'Surge in gym-adjacent movement · Altona',desc:'Unusual spike in early-morning traffic past fitness locations in Altona this week (+34% vs. prior 4 weeks). January effect — high purchase intent window open now. Recommend activating campaign.',time:'Today'},
+      {sev:'low',title:'New high-density corridor identified · HafenCity',desc:'New movement pattern emerging along Am Sandtorkai — consistent with new residential occupancy. 1,800 new anonymised profiles in last 30 days. Add to available segments.',time:'3 days ago'},
+      {sev:'low',title:'Airport segment · peak window shift',desc:'Early-morning airport traveller peak shifting 30 min earlier (now 05:30 vs. 06:00). Update campaign scheduling for this segment.',time:'This week'}
+    ],
+    oem: [
+      {sev:'high',title:'Damper failure risk · 12 vehicles',desc:'MO-Gen2 vehicles with >28,000 km in Billstedt/Hammerbrook zone showing early damper wear consistent with pothole stress. Spec assumed 45,000 km. Proactive recall window: now.',time:'Today'},
+      {sev:'high',title:'Battery thermal management · OTA fix available',desc:'Winter degradation running 18% above warranty model in Hamburg fleet. Root cause identified: thermal pre-conditioning not activating below -2C. OTA patch ready for deployment.',time:'2 days ago'},
+      {sev:'medium',title:'Tyre pressure default · night driving anomaly',desc:'Anomalous tyre wear pattern in night-driving subset (22:00-05:00). Consistent with over-inflation default. Affects Gen-2 batch MO-4000 to MO-5200. OTA pressure recalibration recommended.',time:'This week'}
+    ]
+  };
+  var sevColors = {high:'var(--red)',medium:'var(--amber)',low:'var(--green)'};
+  var sevBg = {high:'rgba(226,75,74,0.08)',medium:'rgba(186,117,23,0.06)',low:'rgba(29,158,117,0.06)'};
+  var buyerAlerts = alerts[currentBuyer] || alerts.ins;
+  var rows = buyerAlerts.map(function(a) {
+    return '<div class="alert-row" style="border-left-color:'+sevColors[a.sev]+';background:'+sevBg[a.sev]+';margin-bottom:8px;">'
+      +'<div class="alert-icon" style="background:'+sevBg[a.sev]+';color:'+sevColors[a.sev]+';">'+(a.sev==='high'?'!':a.sev==='medium'?'~':'i')+'</div>'
+      +'<div class="alert-body" style="flex:1;">'
+      +'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;">'
+      +'<div class="alert-title">'+a.title+'</div>'
+      +'<div style="font-family:DM Mono,monospace;font-size:9px;color:var(--dim);white-space:nowrap;margin-left:12px;">'+a.time+'</div>'
+      +'</div>'
+      +'<div class="alert-desc">'+a.desc+'</div>'
+      +'</div></div>';
+  }).join('');
+  return '<div class="buyer-panel">'
+    +'<div class="bp-header">'
+    +'<div class="bp-header-left">'
+    +'<div class="bp-eyebrow">'+buyerNames[currentBuyer]+' · Anomaly alerts</div>'
+    +'<div class="bp-title">Findings that need your attention</div>'
+    +'<div class="bp-desc">AD360 continuously monitors the data pool for patterns that deviate from baseline. These alerts fired automatically — no query needed.</div>'
+    +'</div>'
+    +'<div class="bp-header-right">'
+    +'<button class="hbtn">Mark all read</button>'
+    +'<button class="hbtn primary" style="color:var(--red);border-color:var(--red);">3 active</button>'
+    +'</div></div>'
+    +'<div class="metric-strip" style="grid-template-columns:repeat(3,1fr);">'
+    +msCell('Critical','<span style="color:var(--red)">'+buyerAlerts.filter(function(a){return a.sev==='high';}).length+'</span>','Requires immediate action')
+    +msCell('Moderate','<span style="color:var(--amber)">'+buyerAlerts.filter(function(a){return a.sev==='medium';}).length+'</span>','Review within 24 hours')
+    +msCell('Informational','<span style="color:var(--green)">'+buyerAlerts.filter(function(a){return a.sev==='low';}).length+'</span>','No immediate action needed')
+    +'</div>'
+    +'<div style="padding:16px;overflow-y:auto;flex:1;">'+rows+'</div>'
+    +'</div>';
+}
+
+/* ══════════════════════════════════════════════
+   FLEET OVERVIEW VIEW
+══════════════════════════════════════════════ */
+function renderFleetOverview() {
+  var overviews = {
+    ins: {title:'Portfolio risk overview',desc:'Aggregate risk profile across all MOIA vehicles covered by this policy agreement.',metrics:[
+      {l:'Vehicles in portfolio',v:'847',c:'var(--ins)'},
+      {l:'Average risk score',v:'34 / 100',c:'var(--green)'},
+      {l:'High-risk vehicles (>65)',v:'23',c:'var(--red)'},
+      {l:'Maintenance flags active',v:'67',c:'var(--amber)'},
+      {l:'Claims in last 90 days',v:'4',c:'var(--green)'},
+      {l:'Expected annual claims saving',v:'€1.4M',c:'var(--green)'}
+    ]},
+    city: {title:'City-wide infrastructure status',desc:'Live aggregate view of Hamburg infrastructure as seen by the MOIA sensor network.',metrics:[
+      {l:'Road damage reports (7 days)',v:'84 locations',c:'var(--amber)'},
+      {l:'Traffic light faults detected',v:'7 (2 unresolved)',c:'var(--red)'},
+      {l:'Ice alerts fired this winter',v:'23',c:'var(--cyan)'},
+      {l:'Avg. detection lead time',v:'41 min',c:'var(--green)'},
+      {l:'Pothole reports (new this week)',v:'18',c:'var(--amber)'},
+      {l:'Parking data points / day',v:'12,400',c:'var(--mid)'}
+    ]},
+    media: {title:'Hamburg audience overview',desc:'Total reachable audience across all MOIA mobility segments — anonymised, opt-in, GDPR-compliant.',metrics:[
+      {l:'Total reachable profiles',v:'94,200',c:'var(--media)'},
+      {l:'Active segments available',v:'6',c:'var(--media)'},
+      {l:'Highest intent segment',v:'Airport (91/100)',c:'var(--green)'},
+      {l:'Avg. weekly exposures / person',v:'4.7×',c:'var(--mid)'},
+      {l:'In-vehicle screen inventory / day',v:'~31,000 trips',c:'var(--media)'},
+      {l:'vs. digital display CPM',v:'3.2× more targeted',c:'var(--green)'}
+    ]},
+    oem: {title:'Gen-2 fleet health summary',desc:'Real-world performance of the MOIA Gen-2 fleet vs. laboratory test specifications.',metrics:[
+      {l:'Vehicles monitored',v:'847',c:'var(--amber)'},
+      {l:'Spec deviations detected',v:'3 active',c:'var(--red)'},
+      {l:'OTA-fixable without recall',v:'2 of 3',c:'var(--green)'},
+      {l:'Avg. brake wear vs. spec',v:'+2.4× urban',c:'var(--amber)'},
+      {l:'Battery winter degradation',v:'+18% vs. model',c:'var(--amber)'},
+      {l:'Gen-3 design inputs flagged',v:'4 parameters',c:'var(--cyan)'}
+    ]}
+  };
+  var ov = overviews[currentBuyer] || overviews.ins;
+  var metricCards = ov.metrics.map(function(m){
+    return '<div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:14px;border-radius:3px;">'
+      +'<div style="font-family:DM Mono,monospace;font-size:8px;letter-spacing:1px;color:var(--dim);margin-bottom:6px;">'+m.l+'</div>'
+      +'<div style="font-size:22px;font-family:Bebas Neue,sans-serif;letter-spacing:1px;color:'+m.c+';">'+m.v+'</div>'
+      +'</div>';
+  }).join('');
+  return '<div class="buyer-panel">'
+    +'<div class="bp-header">'
+    +'<div class="bp-header-left">'
+    +'<div class="bp-eyebrow">'+buyerNames[currentBuyer]+' · '+ov.title+'</div>'
+    +'<div class="bp-title">'+ov.title+'</div>'
+    +'<div class="bp-desc">'+ov.desc+'</div>'
+    +'</div>'
+    +'<div class="bp-header-right"><button class="hbtn">Export report</button></div>'
+    +'</div>'
+    +'<div style="padding:16px;flex:1;overflow-y:auto;">'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">'+metricCards+'</div>'
+    +'</div>'
+    +'</div>';
+}
+
+/* ══════════════════════════════════════════════
+   SAVED QUERIES VIEW
+══════════════════════════════════════════════ */
+function renderSaved() {
+  var saved = [
+    {name:'Weekly risk report · MO-4471',buyer:'Insurance',last:'Today 08:12',cats:'Braking, Speed, Wear'},
+    {name:'Reeperbahn damage cluster',buyer:'City authority',last:'Yesterday',cats:'Road damage, 24h window'},
+    {name:'Gym segment · Altona Jan',buyer:'Media',last:'3 days ago',cats:'Gym & fitness, 30 days'},
+    {name:'Q4 battery degradation analysis',buyer:'Automaker',last:'Last week',cats:'Battery cycles, Winter, Gen-2'}
+  ];
+  var rows = saved.map(function(s){
+    var buyerDot = {Insurance:'var(--ins)',City:'var(--city)','City authority':'var(--city)',Media:'var(--media)',Automaker:'var(--amber)'}[s.buyer]||'var(--dim)';
+    return '<div style="display:flex;align-items:center;gap:14px;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;">'
+      +'<div style="width:8px;height:8px;border-radius:50%;background:'+buyerDot+';flex-shrink:0;"></div>'
+      +'<div style="flex:1;">'
+      +'<div style="font-size:13px;font-weight:500;margin-bottom:2px;">'+s.name+'</div>'
+      +'<div style="font-size:11px;color:var(--dim);">'+s.cats+'</div>'
+      +'</div>'
+      +'<div style="text-align:right;flex-shrink:0;">'
+      +'<div style="font-size:11px;color:var(--mid);">'+s.buyer+'</div>'
+      +'<div style="font-family:DM Mono,monospace;font-size:9px;color:var(--dim);">'+s.last+'</div>'
+      +'</div>'
+      +'<div style="font-family:DM Mono,monospace;font-size:9px;color:var(--dim);padding:4px 10px;border:1px solid var(--border);border-radius:2px;">Run</div>'
+      +'</div>';
+  }).join('');
+  return '<div class="buyer-panel">'
+    +'<div class="bp-header">'
+    +'<div class="bp-header-left">'
+    +'<div class="bp-eyebrow">Saved queries</div>'
+    +'<div class="bp-title">Your saved query library</div>'
+    +'<div class="bp-desc">Queries you have saved for repeat use. Click Run to re-execute with fresh data.</div>'
+    +'</div>'
+    +'<div class="bp-header-right"><button class="hbtn primary">New query</button></div>'
+    +'</div>'
+    +'<div style="flex:1;overflow-y:auto;">'+rows+'</div>'
+    +'</div>';
+}
+
 function renderMain(){
-  var html = currentBuyer==='ins' ? renderIns()
-           : currentBuyer==='city' ? renderCity()
-           : currentBuyer==='media' ? renderMedia()
-           : renderOem();
+  var html;
+  if(currentView === 'alert') {
+    html = renderAlerts();
+  } else if(currentView === 'fleet') {
+    html = renderFleetOverview();
+  } else if(currentView === 'saved') {
+    html = renderSaved();
+  } else {
+    html = currentBuyer==='ins' ? renderIns()
+         : currentBuyer==='city' ? renderCity()
+         : currentBuyer==='media' ? renderMedia()
+         : renderOem();
+  }
   document.getElementById('main-content').innerHTML = html;
-  if(currentBuyer==='city' && queried.city) setTimeout(initMap, 100);
+  if(currentBuyer==='city' && queried.city && currentView==='profile') setTimeout(initMap, 100);
 }
 
 /* live pool counter animation */
